@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>BandoRadar</title>
+
+  <!-- ===== CSS: l'ASPETTO della pagina (colori, spazi, caratteri) ===== -->
+  <style>
+    /* ===== IMPOSTAZIONI GENERALI ===== */
+    body  { font-family: Arial, sans-serif; margin: 0; background: #f5f6f8; color: #222; }
+    .contenuto { padding: 20px 30px 40px; }
+    button { font-family: inherit; }
+
+    /* ===== INTESTAZIONE (la fascia blu in alto) ===== */
+    .intestazione { background: #1a3d6d; color: white; padding: 18px 30px;
+                    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+    .intestazione h1 { margin: 0; font-size: 26px; }
+    .intestazione p  { margin: 4px 0 0; font-size: 14px; opacity: 0.85; }
+    .azioni { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pulsante { padding: 9px 16px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.6);
+                background: transparent; color: white; font-size: 14px; cursor: pointer; }
+    .pulsante:hover { background: rgba(255,255,255,0.15); }
+    .pulsante.principale { background: #f0b429; border-color: #f0b429; color: #1a1a1a; font-weight: bold; }
+    .pulsante.principale:hover { background: #ffc94d; }
+
+    /* ===== RIEPILOGO (i quattro riquadri con i numeri) ===== */
+    .riepilogo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .scheda { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; }
+    .scheda .numero { font-size: 28px; font-weight: bold; color: #1a3d6d; }
+    .scheda .etichetta { font-size: 13px; color: #555; }
+
+    /* ===== TABELLA ===== */
+    table { border-collapse: collapse; width: 100%; background: white; margin-top: 12px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 14px; }
+    th    { background: #1a3d6d; color: white; position: sticky; top: 0; }
+    .vuoto { background: white; border: 1px dashed #bbb; padding: 30px; text-align: center; color: #555; margin-top: 12px; }
+
+    /* ===== COLORI DEGLI STATI =====
+       Per cambiare un colore, sostituisci il codice dopo "background:"
+       (sfondo della riga) o dopo "color:" (colore del testo).
+       I codici tipo #dff3e3 si trovano cercando "color picker" su Google. */
+    tr.stato-nuovo td      { background: #ffffff; }                /* bianco */
+    tr.stato-in-analisi td { background: #fff6d6; }                /* giallo chiaro */
+    tr.stato-idoneo td     { background: #dff3e3; }                /* verde chiaro */
+    tr.stato-scartato td   { background: #eeeeee; color: #888888; } /* grigio, testo grigio */
+    tr.scaduto td          { background: #fbe4e4; color: #777777; } /* rosso chiaro: bando scaduto (vale su tutti gli stati) */
+
+    /* Bollino rosso "SCADUTO" nella colonna Stato e numero rosso nel riepilogo */
+    .bollino-scaduto { display: block; width: fit-content; margin-bottom: 4px; padding: 2px 6px; border-radius: 4px;
+                       background: #b00020; color: white; font-size: 11px; font-weight: bold; }
+    .scheda .numero.rosso { color: #b00020; }
+
+    td .nota { width: 100%; min-width: 160px; padding: 4px; box-sizing: border-box; }
+    .elimina  { background: none; border: none; color: #b00020; font-size: 16px; cursor: pointer; }
+    .modifica { background: none; border: none; color: #1a3d6d; font-size: 17px; cursor: pointer; }
+    .azioni-riga { white-space: nowrap; }      /* tiene ✎ e ✕ sulla stessa riga */
+
+    /* Punteggio: un "bollino" colorato con il numero */
+    .punteggio { display: inline-block; min-width: 34px; text-align: center; padding: 3px 6px;
+                 border-radius: 10px; font-weight: bold; cursor: help; }
+    .punteggio.alto  { background: #1e7b34; color: white; }   /* 70 o più  */
+    .punteggio.medio { background: #e0a800; color: white; }   /* da 40 a 69 */
+    .punteggio.basso { background: #c9ced6; color: #333; }    /* sotto 40  */
+
+    /* ===== BARRA DI FILTRI E ORDINAMENTO ===== */
+    .barra-filtri { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+                    background: white; border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-top: 16px; }
+    .barra-filtri label { display: flex; flex-direction: column; font-size: 13px; font-weight: bold; gap: 4px; }
+    .barra-filtri input, .barra-filtri select { padding: 6px; }
+    .barra-filtri button { padding: 7px 14px; cursor: pointer; }
+    #conteggio { font-size: 13px; color: #555; margin-left: auto; }
+
+    /* Dettagli che si aprono cliccando sul titolo */
+    .dettagli summary { cursor: pointer; color: #1a3d6d; font-weight: bold; }
+    .dettagli p { margin: 6px 0 0; font-size: 13px; }
+    .dettagli ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
+
+    /* ===== RIQUADRO DEI CRITERI DI PUNTEGGIO (in fondo alla pagina) ===== */
+    .criteri { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-top: 24px; }
+    .criteri summary { cursor: pointer; }
+    .criteri textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 13px; padding: 6px; }
+    .criteri button { margin-top: 8px; padding: 8px 16px; background: #1a3d6d; color: white; border: none; cursor: pointer; }
+    .criteri .spiegazione { font-size: 13px; color: #555; }
+    table.guida th, table.guida td { font-size: 13px; vertical-align: top; }
+
+    /* ===== FINESTRA "NUOVO BANDO" (si apre sopra la pagina) ===== */
+    dialog.modulo { border: none; border-radius: 10px; padding: 0; width: min(560px, 92vw);
+                    box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+    dialog.modulo::backdrop { background: rgba(0, 0, 0, 0.45); }    /* lo sfondo scuro dietro la finestra */
+    .modulo .testata { background: #1a3d6d; color: white; padding: 14px 20px;
+                       display: flex; justify-content: space-between; align-items: center; }
+    .modulo .testata h3 { margin: 0; }
+    .modulo .chiudi { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+    .modulo .corpo { padding: 6px 20px 20px; }
+    .modulo label { display: block; margin-top: 10px; font-size: 14px; font-weight: bold; }
+    .modulo input, .modulo select, .modulo textarea { width: 100%; padding: 6px; box-sizing: border-box; margin-top: 4px; }
+    .modulo .pulsanti { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .modulo .pulsanti button { padding: 8px 16px; border-radius: 6px; cursor: pointer; border: 1px solid #1a3d6d; }
+    .modulo .conferma { background: #1a3d6d; color: white; }
+    .modulo .annulla  { background: white; color: #1a3d6d; }
+
+    /* ===== ACCESSO (schermata di login) =====
+       Finché non si fa l'accesso, la pagina mostra solo questa schermata */
+    body:not(.connesso) .azioni, body:not(.connesso) .utente, body:not(.connesso) .contenuto { display: none; }
+    body.connesso #schermataAccesso { display: none; }
+    #schermataAccesso { max-width: 380px; margin: 60px auto; background: white; border: 1px solid #ddd;
+                        border-radius: 10px; padding: 24px 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    #schermataAccesso h2 { margin: 0 0 6px; color: #1a3d6d; }
+    #schermataAccesso label { display: block; margin-top: 14px; font-size: 14px; font-weight: bold; }
+    #schermataAccesso input { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px; }
+    #schermataAccesso button { width: 100%; margin-top: 18px; padding: 10px; border: none; border-radius: 6px;
+                               background: #1a3d6d; color: white; font-size: 15px; cursor: pointer; }
+    #schermataAccesso button:disabled { opacity: 0.6; cursor: wait; }
+    #messaggioAccesso { color: #b00020; font-size: 14px; min-height: 18px; margin: 12px 0 0; }
+
+    /* Utente collegato e stato del salvataggio, nella fascia blu */
+    .utente { font-size: 13px; text-align: right; }
+    .utente button { margin-left: 8px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.6);
+                     background: transparent; color: white; cursor: pointer; }
+    #statoSync { display: block; margin-top: 4px; opacity: 0.85; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HTML: la STRUTTURA della pagina (cosa c'è e dove) ===== -->
+
+  <!-- Intestazione: nome del tool e pulsanti principali -->
+  <header class="intestazione">
+    <div>
+      <h1>BandoRadar</h1>
+      <p>Trova, valuta e gestisci i bandi più adatti a JESAP</p>
+    </div>
+    <div class="azioni">
+      <button class="pulsante principale" onclick="apriModulo()">+ Nuovo bando</button>
+      <!-- Il vero selettore di file è nascosto: questo pulsante lo "clicca" al posto nostro -->
+      <button class="pulsante" onclick="document.getElementById('sceltaFile').click()">Carica CSV</button>
+      <input type="file" id="sceltaFile" accept=".csv" hidden>
+      <button class="pulsante" onclick="esportaCSV()">Esporta CSV</button>
+      <button class="pulsante" onclick="svuotaElenco()">Svuota elenco</button>
+    </div>
+    <!-- Chi è collegato, pulsante per uscire e stato del salvataggio -->
+    <div class="utente">
+      <span id="emailUtente"></span><button onclick="esci()">Esci</button>
+      <span id="statoSync">● Sincronizzato</span>
+    </div>
+  </header>
+
+  <!-- Schermata di accesso: visibile solo finché non si entra con email e password -->
+  <form id="schermataAccesso" onsubmit="accedi(event)">
+    <h2>Accedi</h2>
+    <p class="spiegazione">Inserisci l'email e la password che ti ha dato il team.</p>
+    <label>Email
+      <input type="email" id="campoEmail" autocomplete="username" required>
+    </label>
+    <label>Password
+      <input type="password" id="campoPassword" autocomplete="current-password" required>
+    </label>
+    <button type="submit" id="pulsanteAccedi">Accedi</button>
+    <p id="messaggioAccesso"></p>
+  </form>
+
+  <div class="contenuto">
+
+  <!-- Riepilogo: quattro numeri chiave, aggiornati da JavaScript -->
+  <div class="riepilogo">
+    <div class="scheda"><div class="numero" id="numTotali">0</div><div class="etichetta">Bandi in elenco</div></div>
+    <div class="scheda"><div class="numero" id="numAlta">0</div><div class="etichetta">Alta pertinenza (70+)</div></div>
+    <div class="scheda"><div class="numero" id="numIdonei">0</div><div class="etichetta">Idonei</div></div>
+    <div class="scheda"><div class="numero" id="numScadenza">0</div><div class="etichetta">In scadenza (entro 14 giorni)</div></div>
+    <div class="scheda"><div class="numero rosso" id="numScaduti">0</div><div class="etichetta">Bandi scaduti</div></div>
+  </div>
+
+  <!-- Barra di filtri e ordinamento: ogni modifica ridisegna subito la tabella -->
+  <div class="barra-filtri">
+    <label>Cerca
+      <input type="text" id="filtroCerca" placeholder="titolo, ente, parola..." oninput="mostraTabella()">
+    </label>
+    <label>Stato
+      <select id="filtroStato" onchange="mostraTabella()">
+        <option>Tutti</option>
+        <option>Nuovo</option>
+        <option>In analisi</option>
+        <option>Idoneo</option>
+        <option>Scartato</option>
+        <option value="Scaduto">Scaduti (data passata)</option>
+      </select>
+    </label>
+    <label>Area
+      <select id="filtroArea" onchange="mostraTabella()">
+        <option>Tutte</option>
+      </select>
+    </label>
+    <label>Ordina per
+      <select id="ordinaPer" onchange="mostraTabella()">
+        <option value="punteggio">Punteggio (dal più alto)</option>
+        <option value="scadenza">Scadenza (dalla più vicina)</option>
+        <option value="budget">Budget (dal più alto)</option>
+        <option value="id">Codice ID</option>
+      </select>
+    </label>
+    <button onclick="azzeraFiltri()">Azzera filtri</button>
+    <span id="conteggio"></span>
+  </div>
+
+  <!-- Qui dentro JavaScript "disegnerà" la tabella -->
+  <div id="contenitoreTabella"></div>
+
+  <!-- Guida per preparare un file CSV nel formato giusto (in fondo, chiusa) -->
+  <details class="criteri" id="guidaCSV">
+    <summary><b>Come preparare il file CSV</b> (clicca per aprire)</summary>
+    <p class="spiegazione">
+      Il modo più semplice: scarica il modello, aprilo con Excel, sostituisci la riga di esempio con i tuoi bandi
+      (una riga per bando) e salvalo sempre come <b>CSV</b>. Poi caricalo con <b>Carica CSV</b>.
+    </p>
+    <button onclick="scaricaModello()">Scarica modello CSV</button>
+
+    <table class="guida">
+      <tr><th>Colonna</th><th>Obbligatoria</th><th>Come scriverla</th><th>Esempio</th></tr>
+      <tr><td>ID</td><td>no</td><td>Se è vuota o già usata, il tool assegna un codice libero</td><td>BND-01</td></tr>
+      <tr><td>Titolo</td><td><b>sì</b></td><td>Testo libero. Le righe senza titolo vengono saltate</td><td>Voucher digitalizzazione PMI</td></tr>
+      <tr><td>Ente_Erogatore</td><td>no</td><td>Testo libero</td><td>Regione Lazio</td></tr>
+      <tr><td>Area_Tematica</td><td>consigliata</td><td>Una di queste: Consulenza Aziendale, Innovazione Digitale &amp; AI,
+          Formazione &amp; Competenze, Terzo Settore &amp; Sociale, Marketing &amp; Export, Sostenibilità &amp; Energia,
+          Agricoltura, Sicurezza &amp; Edilizia. Altre aree valgono 0 punti</td><td>Consulenza Aziendale</td></tr>
+      <tr><td>Budget_Max_EUR</td><td>no</td><td>Solo il numero, in euro</td><td>50000</td></tr>
+      <tr><td>Scadenza</td><td><b>sì</b></td><td>AAAA-MM-GG (va bene anche GG/MM/AAAA). I bandi già scaduti o con la data scritta male non vengono importati</td><td>2027-06-30</td></tr>
+      <tr><td>Parole_Chiave</td><td>no</td><td>Separate da virgola</td><td>consulenza, analisi dati</td></tr>
+      <tr><td>Descrizione_Breve</td><td>no</td><td>Una o due frasi</td><td>Contributi per servizi di consulenza...</td></tr>
+      <tr><td>Stato</td><td>no</td><td>Nuovo, In analisi, Idoneo o Scartato. Se vuoto: Nuovo</td><td>Nuovo</td></tr>
+      <tr><td>Note</td><td>no</td><td>Testo libero</td><td></td></tr>
+    </table>
+    <p class="spiegazione">
+      La prima riga del file deve contenere i nomi delle colonne. Maiuscole, spazi e ordine delle colonne non contano
+      (es. "Area tematica" va bene come "Area_Tematica"). Le colonne possono essere separate da virgola o da punto e virgola.
+    </p>
+  </details>
+
+  <!-- Riquadro per vedere e modificare i concetti usati nel punteggio (in fondo, chiuso) -->
+  <details class="criteri">
+    <summary><b>Criteri di punteggio</b> (clicca per aprire)</summary>
+    <p class="spiegazione">
+      Punteggio su 100 = <b>area tematica</b> (60 / 30 / 0) + <b>concetti trovati</b> (+10 ciascuno, max 40)
+      − 20 se la scadenza è entro 14 giorni. Bando già scaduto = 0.<br>
+      Un concetto per riga, nel formato <code>Nome: variante, variante, ...</code>.
+      Si può scrivere solo l'inizio di una parola (es. <code>consulen</code> trova consulenza, consulente...).
+      Maiuscole e accenti non contano.
+    </p>
+    <textarea id="campoConcetti" rows="7"></textarea>
+    <button onclick="aggiornaConcetti()">Salva criteri e ricalcola</button>
+    <button onclick="ripristinaConcetti()" style="background:#777">Ripristina criteri iniziali</button>
+  </details>
+
+  </div>
+
+  <!-- Finestra di scelta quando si carica un CSV e ci sono già bandi nel tool -->
+  <dialog class="modulo" id="finestraImport">
+    <div class="testata">
+      <h3>Carica CSV</h3>
+      <button class="chiudi" title="Chiudi" onclick="document.getElementById('finestraImport').close()">✕</button>
+    </div>
+    <div class="corpo">
+      <p id="testoImport"></p>
+      <p><b>Aggiungi</b>: tiene i bandi attuali (con stati e note) e aggiunge solo quelli nuovi, saltando i doppioni (stesso titolo e stessa scadenza).</p>
+      <p><b>Sostituisci</b>: cancella i bandi attuali e tiene solo quelli del file.</p>
+      <div class="pulsanti">
+        <button class="annulla" onclick="document.getElementById('finestraImport').close()">Annulla</button>
+        <button class="annulla" onclick="importa('sostituisci')">Sostituisci</button>
+        <button class="conferma" onclick="importa('aggiungi')">Aggiungi</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Finestra "Nuovo bando": resta nascosta finché non si preme "+ Nuovo bando" -->
+  <dialog class="modulo" id="finestraModulo">
+    <div class="testata">
+      <h3 id="titoloModulo">Nuovo bando</h3>
+      <button class="chiudi" title="Chiudi" onclick="chiudiModulo()">✕</button>
+    </div>
+    <div class="corpo">
+      <label>Titolo *</label>
+      <input type="text" id="campoTitolo">
+
+      <label>Ente erogatore</label>
+      <input type="text" id="campoEnte">
+
+      <label>Area tematica</label>
+      <select id="campoArea">
+        <option>Innovazione Digitale & AI</option>
+        <option>Consulenza Aziendale</option>
+        <option>Formazione & Competenze</option>
+        <option>Terzo Settore & Sociale</option>
+        <option>Marketing & Export</option>
+        <option>Sostenibilità & Energia</option>
+        <option>Agricoltura</option>
+        <option>Sicurezza & Edilizia</option>
+        <option>Altro</option>
+      </select>
+
+      <label>Budget massimo (€)</label>
+      <input type="number" id="campoBudget" min="0">
+
+      <label>Scadenza *</label>
+      <input type="date" id="campoScadenza">
+
+      <label>Parole chiave (separate da virgola)</label>
+      <input type="text" id="campoParole" placeholder="es. consulenza, analisi dati, giovani">
+
+      <label>Descrizione breve</label>
+      <textarea id="campoDescrizione" rows="2"></textarea>
+
+      <div class="pulsanti">
+        <button class="annulla" onclick="chiudiModulo()">Annulla</button>
+        <button class="conferma" id="pulsanteModulo" onclick="salvaDalModulo()">Aggiungi bando</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Libreria ufficiale di Supabase: permette alla pagina di parlare con il database online -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+
+  <!-- ===== JAVASCRIPT: il CERVELLO della pagina (cosa succede) ===== -->
+  <script>
+    // ===== COLLEGAMENTO AL DATABASE (Supabase) =====
+    // Questi due valori si trovano in Supabase: Project Settings -> API Keys.
+    // Sono pensati per stare in una pagina pubblica: la protezione la fanno le regole
+    // di sicurezza del database (solo chi ha fatto l'accesso può leggere e scrivere).
+    // NON mettere mai qui la "secret key" / "service_role".
+    const SUPABASE_URL = "https://sieqzavyuzxtrdhihmic.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_tkk_SD5cNGPgYCHxn-BE7w_VVgA0syR";
+
+    let sb = null;                             // il "telefono" con cui la pagina chiama il database
+
+    // Elenco di tutti i bandi (è una copia locale di quelli nel database)
+    let bandi = [];
+
+    // ===== CARICAMENTO DEL CSV =====
+    let bandiInAttesa = [];                    // bandi letti dal file, in attesa della scelta Aggiungi/Sostituisci
+
+    // Le colonne che il tool conosce, nell'ordine "ufficiale", e quelle senza cui non si può importare
+    const COLONNE      = ["ID", "Titolo", "Ente_Erogatore", "Area_Tematica", "Budget_Max_EUR",
+                          "Scadenza", "Parole_Chiave", "Descrizione_Breve", "Stato", "Note"];
+    const OBBLIGATORIE = ["Titolo", "Scadenza"];
+
+    // Quando l'utente sceglie un file, lo leggiamo
+    document.getElementById("sceltaFile").addEventListener("change", function (evento) {
+      const file = evento.target.files[0];
+      if (!file) return;                       // nessun file scelto: non fare nulla
+
+      const lettore = new FileReader();
+      lettore.onload = function () {
+        evento.target.value = "";             // così si può ricaricare anche lo stesso file
+        const risultato = leggiCSV(lettore.result);
+
+        // File con struttura sbagliata: non importiamo nulla e spieghiamo cosa manca
+        if (risultato.errore) {
+          alert(risultato.errore + "\n\nPer preparare il file nel modo giusto, guarda la sezione " +
+                "\"Come preparare il file CSV\" in fondo alla pagina e scarica il modello.");
+          apriGuida();
+          return;
+        }
+
+        bandiInAttesa = risultato.bandi.map(sistemaBando);
+        if (bandiInAttesa.length === 0) {
+          alert("Il file non contiene bandi (solo la riga con i nomi delle colonne, o righe senza titolo).");
+          return;
+        }
+        if (bandi.length === 0) {
+          importa("sostituisci");             // elenco vuoto: non serve chiedere nulla
+        } else {
+          // Elenco già pieno: chiediamo se aggiungere o sostituire
+          document.getElementById("testoImport").textContent =
+            "Il file contiene " + bandiInAttesa.length + " bandi. Nel tool ce ne sono già " + bandi.length + ".";
+          document.getElementById("finestraImport").showModal();
+        }
+      };
+      lettore.readAsText(file, "UTF-8");
+    });
+
+    // Esegue la scelta fatta nella finestra: "aggiungi" oppure "sostituisci"
+    async function importa(modalita) {
+      document.getElementById("finestraImport").close();
+
+      // Con "sostituisci" si parte da un elenco vuoto; con "aggiungi" da quello attuale
+      const base = (modalita === "sostituisci") ? [] : bandi.slice();
+
+      // Sceglie quali bandi del file importare: salta i doppioni (stesso titolo + stessa scadenza),
+      // gli scaduti e quelli con la scadenza scritta male; dà un codice libero a chi non ce l'ha
+      // o ne ha uno già usato
+      const chiaviEsistenti = new Set(base.map(chiaveBando));
+      const idEsistenti     = new Set(base.map(function (b) { return b.ID; }));
+      const daInserire = [];
+      let saltati = 0, scaduti = 0, scadenzeNonValide = 0;
+
+      bandiInAttesa.forEach(function (nuovo) {
+        const chiave = chiaveBando(nuovo);
+        if (!dataValida(nuovo.Scadenza)) { scadenzeNonValide++; return; }      // il database vuole una data vera
+        if (chiaviEsistenti.has(chiave)) { saltati++; return; }                // doppione: si tiene quello già presente
+        if (giorniAllaScadenza(nuovo.Scadenza) < 0) { scaduti++; return; }     // bando già scaduto: non si importa
+
+        if (!nuovo.ID || idEsistenti.has(nuovo.ID)) nuovo.ID = nuovoID(base.concat(daInserire));
+        daInserire.push(nuovo);
+        chiaviEsistenti.add(chiave);
+        idEsistenti.add(nuovo.ID);
+      });
+      bandiInAttesa = [];
+
+      // Scrive nel database: con "sostituisci" prima cancella tutto, poi inserisce
+      if (modalita === "sostituisci" && bandi.length > 0) {
+        const ok = await eseguiSuDatabase("cancellare i bandi attuali",
+                                          sb.from("bandi").delete().neq("id", ""));
+        if (!ok) return;
+      }
+      if (daInserire.length > 0) {
+        const ok = await eseguiSuDatabase("importare i bandi",
+                                          sb.from("bandi").insert(daInserire.map(aRiga)));
+        if (!ok) return;
+      }
+      await ricaricaBandi();
+
+      // Messaggio finale con il resoconto
+      let messaggio = (modalita === "sostituisci" ? "Importati " : "Aggiunti ") + daInserire.length + " bandi.";
+      if (saltati > 0) messaggio += "\nSaltati " + saltati + " doppioni (stesso titolo e stessa scadenza).";
+      if (scaduti > 0) messaggio += (scaduti === 1 ? "\nSaltato 1 bando già scaduto."
+                                                   : "\nSaltati " + scaduti + " bandi già scaduti.");
+      if (scadenzeNonValide > 0) messaggio += (scadenzeNonValide === 1
+        ? "\nSaltato 1 bando con la scadenza vuota o scritta male"
+        : "\nSaltati " + scadenzeNonValide + " bandi con la scadenza vuota o scritta male") +
+        " (usa AAAA-MM-GG oppure GG/MM/AAAA).";
+      alert(messaggio);
+    }
+
+    // Controlla che una scadenza sia una data vera nel formato AAAA-MM-GG (es. niente 2027-02-31)
+    function dataValida(testo) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(testo)) return false;
+      const d = new Date(testo + "T00:00:00");
+      return !isNaN(d) && formattaData(d) === testo;   // se il giorno non esiste, la data "slitta" e non coincide più
+    }
+
+    // Scrive una data nel formato AAAA-MM-GG
+    function formattaData(d) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    // La "carta d'identità" di un bando per riconoscere i doppioni: titolo + scadenza.
+    // Sono i due campi obbligatori, quindi ci sono sempre. Maiuscole, accenti e spazi doppi non contano.
+    // (Lo stesso bando riproposto l'anno dopo ha un'altra scadenza, quindi NON è un doppione.)
+    function chiaveBando(b) {
+      return normalizza(String(b.Titolo).trim()).replace(/\s+/g, " ") + "|" + String(b.Scadenza).trim();
+    }
+
+    // Sistema un bando appena letto, correggendo da solo le differenze più comuni
+    function sistemaBando(b) {
+      COLONNE.forEach(function (c) { b[c] = String(b[c] ?? "").trim(); });
+
+      // Stato: riconosce anche "idoneo" o "IN ANALISI"; se manca o è sconosciuto diventa "Nuovo"
+      b.Stato = STATI.find(function (s) { return normalizza(s) === normalizza(b.Stato); }) || "Nuovo";
+
+      // Area: riconosce l'area anche se scritta con maiuscole o accenti diversi
+      const area = Object.keys(PUNTI_AREA).find(function (a) { return normalizza(a) === normalizza(b.Area_Tematica); });
+      if (area) b.Area_Tematica = area;
+
+      // Scadenza: Excel spesso scrive 20/01/2027; la trasformiamo in 2027-01-20
+      const data = b.Scadenza.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+      if (data) b.Scadenza = data[3] + "-" + data[2].padStart(2, "0") + "-" + data[1].padStart(2, "0");
+
+      // Budget: toglie simboli e punti delle migliaia (es. "€ 50.000" diventa 50000)
+      b.Budget_Max_EUR = b.Budget_Max_EUR.replace(/[,.]\d{1,2}$/, "").replace(/\D/g, "");
+      return b;
+    }
+
+    // Restituisce il primo codice ID libero: prende il numero più alto già usato e aggiunge 1
+    // (così, anche dopo aver eliminato un bando, non nascono due ID uguali)
+    function nuovoID(elenco) {
+      let numeroMassimo = 0;
+      (elenco || bandi).forEach(function (b) {
+        const n = parseInt(String(b.ID).replace(/\D/g, ""), 10);   // da "BND-07" ricava 7
+        if (n > numeroMassimo) numeroMassimo = n;
+      });
+      return "BND-" + String(numeroMassimo + 1).padStart(2, "0");
+    }
+
+    // Rende confrontabile il nome di una colonna: "Area tematica", "AREA_TEMATICA" e "area-tematica" diventano uguali
+    function chiaveColonna(nome) {
+      return normalizza(nome).replace(/[^a-z0-9]/g, "");
+    }
+
+    // Trasforma il testo del CSV in un elenco di bandi.
+    // Restituisce { bandi: [...] } se tutto va bene, oppure { errore: "spiegazione" }.
+    function leggiCSV(testo) {
+      testo = testo.replace(/^﻿/, "");       // toglie un carattere invisibile che a volte Excel aggiunge all'inizio
+      let righe = testo.split(/\r?\n/);
+      if (/^sep=/i.test(righe[0])) righe.shift(); // riga speciale che alcuni Excel aggiungono: la saltiamo
+      righe = righe.filter(function (r) { return r.trim() !== ""; });
+
+      if (righe.length === 0) return { errore: "Il file è vuoto." };
+
+      // Separatore: virgola oppure punto e virgola (Excel in italiano usa spesso il punto e virgola)
+      const separatore = (righe[0].split(";").length > righe[0].split(",").length) ? ";" : ",";
+
+      // Riconosce le colonne dal loro nome, anche se scritto in modo un po' diverso
+      const intestazioni = dividiRiga(righe[0], separatore).map(function (nome) {
+        const trovata = COLONNE.find(function (c) { return chiaveColonna(c) === chiaveColonna(nome); });
+        return trovata || null;                // colonna sconosciuta: verrà ignorata
+      });
+
+      const mancanti = OBBLIGATORIE.filter(function (c) { return !intestazioni.includes(c); });
+      if (mancanti.length > 0) {
+        return { errore: "Il file non è nel formato giusto: mancano le colonne obbligatorie " +
+                         mancanti.join(" e ") + ".\nColonne trovate nel file: " +
+                         dividiRiga(righe[0], separatore).map(function (s) { return s.trim(); }).join(", ") + "." };
+      }
+
+      const elenco = righe.slice(1).map(function (riga) {
+        const valori = dividiRiga(riga, separatore);
+        const bando = {};
+        COLONNE.forEach(function (c) { bando[c] = ""; });
+        intestazioni.forEach(function (nome, i) { if (nome) bando[nome] = valori[i] || ""; });
+        return bando;
+      }).filter(function (b) { return b.Titolo.trim() !== ""; });   // righe senza titolo: saltate
+
+      return { bandi: elenco };
+    }
+
+    // Divide una riga nei suoi campi, usando il separatore indicato (virgola o punto e virgola).
+    // Attenzione: i separatori DENTRO le virgolette non contano
+    // (es. "analisi dati, software" è un solo campo).
+    function dividiRiga(riga, separatore) {
+      separatore = separatore || ",";
+      const campi = [];
+      let campo = "";
+      let dentroVirgolette = false;
+      for (let i = 0; i < riga.length; i++) {
+        const carattere = riga[i];
+        if (carattere === '"' && dentroVirgolette && riga[i + 1] === '"') {
+          campo += '"'; i++;                  // due virgolette di fila = una virgoletta vera nel testo
+        }
+        else if (carattere === '"') dentroVirgolette = !dentroVirgolette;
+        else if (carattere === separatore && !dentroVirgolette) { campi.push(campo); campo = ""; }
+        else campo += carattere;
+      }
+      campi.push(campo);
+      return campi;
+    }
+
+    // ===== FINESTRA "NUOVO BANDO" / "MODIFICA BANDO" =====
+    // La stessa finestra serve per due cose. Questa variabile ricorda quale:
+    // null = stiamo aggiungendo un bando nuovo; un codice (es. "BND-05") = il bando che stiamo modificando
+    let idInModifica = null;
+
+    const CAMPI_MODULO = {                    // campo del modulo -> colonna del bando
+      campoTitolo: "Titolo", campoEnte: "Ente_Erogatore", campoArea: "Area_Tematica",
+      campoBudget: "Budget_Max_EUR", campoScadenza: "Scadenza",
+      campoParole: "Parole_Chiave", campoDescrizione: "Descrizione_Breve"
+    };
+
+    // Pulsante "+ Nuovo bando": apre la finestra vuota
+    function apriModulo() {
+      idInModifica = null;
+      Object.keys(CAMPI_MODULO).forEach(function (id) { document.getElementById(id).value = ""; });
+      document.getElementById("campoArea").selectedIndex = 0;
+      document.getElementById("titoloModulo").textContent = "Nuovo bando";
+      document.getElementById("pulsanteModulo").textContent = "Aggiungi bando";
+      mostraFinestra();
+    }
+
+    // Pulsante ✎ di una riga: apre la finestra già compilata con i dati di quel bando
+    function apriModifica(id) {
+      const bando = trovaBando(id);
+      if (!bando) return;
+      idInModifica = id;
+
+      // Se l'area del bando non è tra quelle del menu (es. arrivata da un CSV), la aggiungiamo,
+      // altrimenti il menu mostrerebbe un'altra area e salvando la cambieremmo senza volerlo
+      const menuArea = document.getElementById("campoArea");
+      const giaPresente = Array.from(menuArea.options).some(function (o) { return o.value === bando.Area_Tematica; });
+      if (bando.Area_Tematica && !giaPresente) {
+        const opzione = document.createElement("option");
+        opzione.textContent = bando.Area_Tematica;
+        menuArea.appendChild(opzione);
+      }
+
+      Object.keys(CAMPI_MODULO).forEach(function (id) {
+        document.getElementById(id).value = bando[CAMPI_MODULO[id]] || "";
+      });
+      document.getElementById("titoloModulo").textContent = "Modifica bando " + bando.ID;
+      document.getElementById("pulsanteModulo").textContent = "Salva modifiche";
+      mostraFinestra();
+    }
+
+    // Apre la finestra sopra la pagina (lo sfondo dietro diventa scuro)
+    function mostraFinestra() {
+      // Nel calendario della scadenza le date passate non si possono scegliere
+      document.getElementById("campoScadenza").min = dataDiOggi();
+      document.getElementById("finestraModulo").showModal();
+      document.getElementById("campoTitolo").focus();   // mette subito il cursore nel titolo
+    }
+
+    // Chiude la finestra (anche il tasto Esc la chiude da solo)
+    function chiudiModulo() {
+      document.getElementById("finestraModulo").close();
+    }
+
+    // Pulsante "Aggiungi bando" / "Salva modifiche": controlla i dati e li salva nel database
+    async function salvaDalModulo() {
+      const titolo   = document.getElementById("campoTitolo").value.trim();
+      const scadenza = document.getElementById("campoScadenza").value;
+      const inModifica = (idInModifica !== null);
+      const originale  = inModifica ? trovaBando(idInModifica) : null;
+
+      // Nel frattempo qualcun altro potrebbe aver eliminato il bando che stavo modificando
+      if (inModifica && !originale) {
+        alert("Questo bando è stato eliminato da un altro utente mentre lo stavi modificando.");
+        chiudiModulo();
+        return;
+      }
+
+      // Controllo minimo: titolo e scadenza sono obbligatori
+      if (titolo === "" || scadenza === "") {
+        alert("Inserisci almeno il titolo e la scadenza.");
+        return;
+      }
+
+      // Controllo scadenza: non ha senso inserire un bando a cui non si può più partecipare.
+      // In modifica il controllo scatta solo se la data è stata cambiata
+      // (così si può correggere, per esempio, il titolo di un bando già scaduto).
+      const dataCambiata = !inModifica || scadenza !== originale.Scadenza;
+      if (dataCambiata && giorniAllaScadenza(scadenza) < 0) {
+        alert("La scadenza " + scadenza + " è già passata: a questo bando non si può più partecipare.\n" +
+              "Il bando non è stato salvato.");
+        return;                               // la finestra resta aperta, così puoi correggere la data
+      }
+
+      // Controllo doppioni: esiste già un ALTRO bando con lo stesso titolo e la stessa scadenza?
+      const chiave = chiaveBando({ Titolo: titolo, Scadenza: scadenza });
+      const esistente = bandi.find(function (b) { return b !== originale && chiaveBando(b) === chiave; });
+      if (esistente) {
+        alert("Esiste già un bando con questo titolo e questa scadenza: " + esistente.ID + " - " +
+              esistente.Titolo + " (scadenza " + esistente.Scadenza + ").\nIl bando non è stato salvato.");
+        return;                               // la finestra resta aperta, così puoi correggere i dati
+      }
+
+      // I dati letti dal modulo
+      const dati = {};
+      Object.keys(CAMPI_MODULO).forEach(function (id) {
+        dati[CAMPI_MODULO[id]] = document.getElementById(id).value.trim();
+      });
+
+      document.getElementById("pulsanteModulo").disabled = true;   // evita doppi clic durante il salvataggio
+      let ok;
+      if (inModifica) {
+        // Aggiorna solo i campi del modulo: ID, stato e note restano com'erano
+        const riga = aRiga(Object.assign({}, originale, dati));
+        delete riga.id; delete riga.stato; delete riga.note;
+        ok = await eseguiSuDatabase("salvare le modifiche",
+                                    sb.from("bandi").update(riga).eq("id", idInModifica));
+      } else {
+        dati.Stato = "Nuovo";                 // ogni bando nuovo parte da "Nuovo"
+        dati.Note = "";
+        dati.ID = nuovoID();                  // primo codice libero (BND-13, BND-14, ...)
+        let risposta = await sb.from("bandi").insert(aRiga(dati));
+        // Se un collega ha appena usato lo stesso codice, ricarichiamo e riproviamo con quello successivo
+        if (risposta.error && risposta.error.code === "23505") {
+          await ricaricaBandi();
+          dati.ID = nuovoID();
+          risposta = await sb.from("bandi").insert(aRiga(dati));
+        }
+        ok = await eseguiSuDatabase("aggiungere il bando", Promise.resolve(risposta));
+      }
+      document.getElementById("pulsanteModulo").disabled = false;
+      if (!ok) return;                        // errore: la finestra resta aperta con i dati
+
+      await ricaricaBandi();                  // ridisegna la tabella (il punteggio si ricalcola da solo)
+      chiudiModulo();                         // chiude la finestra
+    }
+
+    // ===== DATE =====
+    // La data di oggi nel formato AAAA-MM-GG (secondo l'orologio del computer)
+    function dataDiOggi() {
+      return formattaData(new Date());
+    }
+
+    // Quanti giorni mancano alla scadenza: 0 = scade oggi, negativo = già scaduto.
+    // Se la data non è valida restituisce NaN ("non un numero"), e il bando non viene considerato scaduto.
+    function giorniAllaScadenza(scadenza) {
+      const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+      return Math.round((new Date(scadenza + "T00:00:00") - oggi) / 86400000);
+    }
+
+
+    // ===== DATABASE: LETTURA E SCRITTURA =====
+    // Nel database le colonne hanno nomi minuscoli (es. "area_tematica"), nella pagina quelli del CSV
+    // (es. "Area_Tematica"). Queste due funzioni traducono da un formato all'altro.
+    const COLONNE_DATABASE = {
+      ID: "id", Titolo: "titolo", Ente_Erogatore: "ente_erogatore", Area_Tematica: "area_tematica",
+      Budget_Max_EUR: "budget_max_eur", Scadenza: "scadenza", Parole_Chiave: "parole_chiave",
+      Descrizione_Breve: "descrizione_breve", Stato: "stato", Note: "note"
+    };
+
+    // Da riga del database a bando della pagina
+    function daRiga(riga) {
+      const bando = {};
+      COLONNE.forEach(function (c) {
+        const valore = riga[COLONNE_DATABASE[c]];
+        bando[c] = (valore === null || valore === undefined) ? "" : String(valore);
+      });
+      return bando;
+    }
+
+    // Da bando della pagina a riga del database
+    function aRiga(bando) {
+      const riga = {};
+      COLONNE.forEach(function (c) { riga[COLONNE_DATABASE[c]] = String(bando[c] ?? "").trim(); });
+      riga.budget_max_eur = riga.budget_max_eur === "" ? null : Number(riga.budget_max_eur);   // numero, o vuoto
+      if (!STATI.includes(riga.stato)) riga.stato = "Nuovo";
+      return riga;
+    }
+
+    // Esegue un'operazione sul database e controlla com'è andata.
+    // Se c'è un errore lo spiega e ricarica i dati dal database, così la pagina torna allineata.
+    async function eseguiSuDatabase(cosa, operazione) {
+      segnaStato("salvataggio");
+      let risposta;
+      try { risposta = await operazione; } catch (e) { risposta = { error: e }; }
+      if (risposta.error) {
+        segnaStato("errore");
+        alert("Non è stato possibile " + cosa + ".\n" +
+              "Controlla la connessione a internet e riprova.\n\nDettaglio tecnico: " + risposta.error.message);
+        await ricaricaBandi(true);            // true = senza un secondo avviso se fallisce anche questo
+        return false;
+      }
+      segnaStato("ok");
+      return true;
+    }
+
+    // Scarica dal database tutti i bandi e ridisegna la tabella.
+    // "silenzioso" = in caso di errore non mostra un avviso (ce n'è già stato uno)
+    async function ricaricaBandi(silenzioso) {
+      const { data, error } = await sb.from("bandi").select("*").order("id");
+      if (error) {
+        segnaStato("errore");
+        if (!silenzioso) alert("Non è stato possibile leggere i bandi dal database.\n\nDettaglio tecnico: " + error.message);
+        return;
+      }
+      bandi = data.map(daRiga);
+      // Le note che si stanno ancora scrivendo hanno la precedenza su quelle (vecchie) del database
+      Object.keys(noteInSospeso).forEach(function (id) {
+        const bando = trovaBando(id);
+        if (bando) bando.Note = noteInSospeso[id];
+      });
+      mostraTabella();
+    }
+
+    // Piccola scritta nella fascia blu che dice se i dati sono salvati
+    function segnaStato(stato) {
+      const testi = { ok: "● Sincronizzato", salvataggio: "● Salvataggio...", errore: "● Errore di salvataggio" };
+      document.getElementById("statoSync").textContent = testi[stato];
+    }
+
+    // ===== AGGIORNAMENTI IN TEMPO REALE =====
+    // Il database avvisa la pagina ogni volta che qualcuno (anche un collega) modifica i dati.
+    // Quando arriva un avviso ricarichiamo l'elenco. Aspettiamo un attimo prima di farlo,
+    // perché un caricamento CSV genera molti avvisi tutti insieme e basta ricaricare una volta.
+    let timerRicarica = null;
+    function programmaRicarica() {
+      clearTimeout(timerRicarica);
+      timerRicarica = setTimeout(ricaricaBandi, 400);
+    }
+
+    function avviaTempoReale() {
+      sb.channel("bandoradar")
+        .on("postgres_changes", { event: "*", schema: "public", table: "bandi" }, programmaRicarica)
+        .on("postgres_changes", { event: "*", schema: "public", table: "impostazioni" }, recuperaConcetti)
+        .subscribe();
+    }
+
+    // ===== ACCESSO =====
+    // Pulsante "Accedi" della schermata di accesso
+    async function accedi(evento) {
+      evento.preventDefault();                // evita che il browser ricarichi la pagina
+      const pulsante = document.getElementById("pulsanteAccedi");
+      const messaggio = document.getElementById("messaggioAccesso");
+      pulsante.disabled = true;
+      messaggio.textContent = "";
+
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("campoEmail").value.trim(),
+        password: document.getElementById("campoPassword").value
+      });
+      pulsante.disabled = false;
+
+      if (error) {
+        messaggio.textContent = (error.status === 400 || /invalid/i.test(error.message))
+          ? "Email o password non corretti."
+          : "Accesso non riuscito: " + error.message;
+        return;
+      }
+      document.getElementById("campoPassword").value = "";
+      entra(data.user);
+    }
+
+    // Dopo l'accesso: mostra l'app, scarica i dati e si mette in ascolto delle modifiche
+    async function entra(utente) {
+      document.body.classList.add("connesso");
+      document.getElementById("emailUtente").textContent = utente.email;
+      await recuperaConcetti();
+      await ricaricaBandi();
+      avviaTempoReale();
+    }
+
+    // Pulsante "Esci"
+    async function esci() {
+      await sb.auth.signOut();
+      location.reload();                      // ricarica la pagina: torna la schermata di accesso
+    }
+
+    // ===== ESPORTAZIONE E MODELLO =====
+    // Crea un file CSV con i bandi indicati e lo fa scaricare.
+    // Usiamo il punto e virgola come separatore: così Excel in italiano apre il file già diviso in colonne.
+    function scaricaCSV(elenco, nomeFile) {
+      // Prepara un valore: se contiene separatori o virgolette lo mettiamo tra virgolette, così non "spezza" la riga
+      function preparaValore(valore) {
+        let testo = String(valore ?? "").replace(/\r?\n/g, " ");   // niente "a capo" dentro un campo
+        if (/[";,]/.test(testo)) testo = '"' + testo.replace(/"/g, '""') + '"';
+        return testo;
+      }
+
+      const righe = [COLONNE.join(";")];
+      elenco.forEach(function (bando) {
+        righe.push(COLONNE.map(function (c) { return preparaValore(bando[c]); }).join(";"));
+      });
+
+      // "﻿" aiuta Excel a leggere bene le lettere accentate
+      const file = new Blob(["﻿" + righe.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const collegamento = document.createElement("a");
+      collegamento.href = URL.createObjectURL(file);
+      collegamento.download = nomeFile;
+      collegamento.click();                  // fa partire il download
+      setTimeout(function () { URL.revokeObjectURL(collegamento.href); }, 1000);
+    }
+
+    // Pulsante "Esporta CSV": scarica tutti i bandi attuali, con stati e note
+    function esportaCSV() {
+      if (bandi.length === 0) {
+        alert("Non ci sono bandi da esportare.");
+        return;
+      }
+      const oggi = new Date().toISOString().slice(0, 10);    // es. 2026-12-10
+      scaricaCSV(bandi, "bandi_bandoradar_" + oggi + ".csv");
+    }
+
+    // Pulsante "Scarica modello CSV": un file con le colonne giuste e una riga di esempio da sostituire
+    function scaricaModello() {
+      scaricaCSV([{
+        ID: "BND-01",
+        Titolo: "ESEMPIO - Voucher per la digitalizzazione delle PMI",
+        Ente_Erogatore: "Regione Lazio",
+        Area_Tematica: "Innovazione Digitale & AI",
+        Budget_Max_EUR: "50000",
+        Scadenza: "2027-06-30",
+        Parole_Chiave: "consulenza, analisi dati, software",
+        Descrizione_Breve: "Sostituisci questa riga con i dati di un bando reale",
+        Stato: "Nuovo",
+        Note: ""
+      }], "modello_bandi_bandoradar.csv");
+    }
+
+    // Apre la guida in fondo alla pagina e ci porta lì
+    function apriGuida() {
+      const guida = document.getElementById("guidaCSV");
+      guida.open = true;
+      guida.scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Cancella tutti i bandi, dopo aver chiesto conferma
+    async function svuotaElenco() {
+      if (!confirm("Vuoi davvero cancellare TUTTI i bandi?\n" +
+                   "Verranno cancellati per tutto il team, non solo per te.\n" +
+                   "Se vuoi tenerne una copia, prima premi Annulla e usa \"Esporta CSV\".")) return;
+      bandi = [];
+      mostraTabella();
+      await eseguiSuDatabase("cancellare i bandi", sb.from("bandi").delete().neq("id", ""));
+    }
+
+    // ===== PUNTEGGIO DI PERTINENZA =====
+
+    // Quanti punti vale ogni area tematica (i nomi devono essere uguali a quelli del CSV)
+    const PUNTI_AREA = {
+      "Consulenza Aziendale": 60,          // molto pertinente
+      "Innovazione Digitale & AI": 60,     // molto pertinente
+      "Formazione & Competenze": 30,       // abbastanza pertinente
+      "Terzo Settore & Sociale": 30,       // abbastanza pertinente
+      "Marketing & Export": 30,            // abbastanza pertinente
+      "Sostenibilità & Energia": 0,        // poco pertinente
+      "Agricoltura": 0,                    // poco pertinente
+      "Sicurezza & Edilizia": 0            // poco pertinente (anche "Altro" e aree sconosciute = 0)
+    };
+    const PUNTI_PER_CONCETTO = 10;
+    const MASSIMO_CONCETTI   = 40;
+    const GIORNI_PREAVVISO   = 14;          // sotto questi giorni alla scadenza scatta la penalità
+    const PENALITA_SCADENZA  = 20;
+
+    // Prima versione dei concetti (gruppi di sinonimi), da far rivedere al team
+    const CONCETTI_INIZIALI =
+      "Consulenza: consulen, strategi, organizzativ, controllo di gestione, controllo gestione\n" +
+      "Dati: analisi dati, data analytics, business intelligence, dashboard, reportistica\n" +
+      "Digitale e software: digital, software, web app, prototip, automazione, intelligenza artificiale\n" +
+      "Giovani e università: giovani, universit, student, neolaureat\n" +
+      "Associazioni: associazion, terzo settore, no-profit, non profit, impatto sociale";
+
+    let concetti = [];                      // l'elenco dei concetti in uso
+
+    // Rende un testo "confrontabile": tutto minuscolo e senza accenti (Università -> universita)
+    function normalizza(testo) {
+      return String(testo ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    }
+
+    // Trasforma il testo del riquadro in un elenco di concetti con le loro varianti
+    function leggiConcetti(testo) {
+      return testo.split(/\r?\n/)
+        .filter(function (riga) { return riga.includes(":"); })
+        .map(function (riga) {
+          const [nome, varianti] = riga.split(/:(.*)/s);
+          return {
+            nome: nome.trim(),
+            varianti: varianti.split(",").map(function (v) { return normalizza(v.trim()); })
+                              .filter(function (v) { return v !== ""; })
+          };
+        })
+        .filter(function (c) { return c.nome !== "" && c.varianti.length > 0; });
+    }
+
+    // Controlla se una variante compare nel testo, all'inizio di una parola
+    // (così "dati" trova "dati" ma non "mandati")
+    function contieneVariante(testo, variante) {
+      const sicura = variante.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");   // rende "innocui" eventuali simboli speciali
+      return new RegExp("(^|[^a-z0-9])" + sicura).test(testo);
+    }
+
+    // Calcola il punteggio di un bando e prepara la spiegazione di come è stato ottenuto
+    function calcolaPunteggio(bando) {
+      const dettagli = [];
+
+      // 1) Area tematica
+      const puntiArea = PUNTI_AREA[bando.Area_Tematica] ?? 0;
+      dettagli.push("Area \"" + (bando.Area_Tematica || "-") + "\": +" + puntiArea);
+
+      // 2) Concetti trovati in titolo, parole chiave e descrizione
+      const testo = normalizza(bando.Titolo + " " + bando.Parole_Chiave + " " + bando.Descrizione_Breve);
+      const trovati = concetti.filter(function (c) {
+        return c.varianti.some(function (v) { return contieneVariante(testo, v); });
+      }).map(function (c) { return c.nome; });
+      const puntiConcetti = Math.min(trovati.length * PUNTI_PER_CONCETTO, MASSIMO_CONCETTI);
+      dettagli.push("Concetti (" + (trovati.join(", ") || "nessuno") + "): +" + puntiConcetti);
+
+      let totale = puntiArea + puntiConcetti;
+
+      // 3) Scadenza: quanti giorni mancano da oggi?
+      const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+      const scadenza = new Date(bando.Scadenza + "T00:00:00");
+      const giorni = Math.round((scadenza - oggi) / 86400000);   // 86.400.000 = millisecondi in un giorno
+
+      if (isNaN(giorni)) {
+        dettagli.push("Scadenza non valida: nessuna penalità");
+      } else if (giorni < 0) {
+        totale = 0;
+        dettagli.push("Bando già scaduto: punteggio 0");
+      } else if (giorni < GIORNI_PREAVVISO) {
+        totale -= PENALITA_SCADENZA;
+        dettagli.push("Scade tra " + giorni + " giorni: −" + PENALITA_SCADENZA);
+      } else {
+        dettagli.push("Scade tra " + giorni + " giorni: nessuna penalità");
+      }
+
+      totale = Math.max(0, Math.min(100, totale));               // sempre tra 0 e 100
+      return { punti: totale, spiegazione: dettagli.join("\n"), concettiTrovati: trovati };
+    }
+
+    // Salva i concetti scritti nel riquadro (per tutto il team) e ricalcola tutti i punteggi
+    async function aggiornaConcetti() {
+      const testo = document.getElementById("campoConcetti").value;
+      concetti = leggiConcetti(testo);
+      mostraTabella();
+      await eseguiSuDatabase("salvare i criteri di punteggio",
+        sb.from("impostazioni").upsert({ chiave: "concetti", valore: testo }));
+    }
+
+    // Rimette la prima versione dei concetti
+    function ripristinaConcetti() {
+      if (!confirm("Ripristinare i criteri iniziali per tutto il team? Le modifiche ai concetti andranno perse.")) return;
+      document.getElementById("campoConcetti").value = CONCETTI_INIZIALI;
+      aggiornaConcetti();
+    }
+
+    // Legge dal database i concetti salvati dal team (se non ce ne sono, usa quelli iniziali).
+    // Viene chiamata all'accesso e ogni volta che un collega li modifica.
+    async function recuperaConcetti() {
+      const { data } = await sb.from("impostazioni").select("valore").eq("chiave", "concetti").maybeSingle();
+      const testo = (data && data.valore) || CONCETTI_INIZIALI;
+      const riquadro = document.getElementById("campoConcetti");
+      if (document.activeElement !== riquadro) riquadro.value = testo;   // non disturbare chi sta scrivendo
+      concetti = leggiConcetti(testo);
+      mostraTabella();
+    }
+
+    // ===== DETTAGLI DEL BANDO =====
+    // Ricorda quali riquadri di dettaglio sono aperti, così restano aperti
+    // anche quando la tabella viene ridisegnata (es. dopo un cambio di stato)
+    const dettagliAperti = new Set();
+    function ricordaDettaglio(id, aperto) {
+      if (aperto) dettagliAperti.add(id); else dettagliAperti.delete(id);
+    }
+
+    // ===== STATO E NOTE =====
+    // I quattro stati possibili di un bando, nell'ordine del flusso di lavoro
+    const STATI = ["Nuovo", "In analisi", "Idoneo", "Scartato"];
+
+    // Trova un bando dal suo codice (es. "BND-05")
+    function trovaBando(id) {
+      return bandi.find(function (b) { return b.ID === id; });
+    }
+
+    // Chiamata quando si sceglie un nuovo stato dal menu a tendina
+    function cambiaStato(id, nuovoStato) {
+      const bando = trovaBando(id);
+      if (!bando) return;
+      bando.Stato = nuovoStato;
+      mostraTabella();                        // ridisegna subito per aggiornare il colore della riga
+      eseguiSuDatabase("cambiare lo stato", sb.from("bandi").update({ stato: nuovoStato }).eq("id", id));
+    }
+
+    // Chiamata a ogni lettera scritta in una nota. Per non mandare al database una richiesta
+    // per ogni lettera, aspettiamo che si smetta di scrivere per un attimo (0,7 secondi) e poi salviamo.
+    const noteInSospeso = {};                 // codice del bando -> testo non ancora salvato
+    let timerNote = {};
+    function cambiaNota(id, nuovaNota) {
+      const bando = trovaBando(id);
+      if (!bando) return;
+      bando.Note = nuovaNota;
+      noteInSospeso[id] = nuovaNota;
+      segnaStato("salvataggio");
+      clearTimeout(timerNote[id]);
+      timerNote[id] = setTimeout(async function () {
+        const testo = noteInSospeso[id];
+        const ok = await eseguiSuDatabase("salvare la nota",
+                                          sb.from("bandi").update({ note: testo.trim() }).eq("id", id));
+        if (ok && noteInSospeso[id] === testo) delete noteInSospeso[id];   // salvata e non più cambiata
+      }, 700);
+    }
+
+    // Elimina un solo bando, dopo aver chiesto conferma
+    async function eliminaBando(id) {
+      const bando = trovaBando(id);
+      if (!bando) return;
+      if (!confirm("Eliminare il bando " + bando.ID + " - " + bando.Titolo + "?\n" +
+                   "Verrà eliminato per tutto il team.")) return;
+      bandi = bandi.filter(function (b) { return b.ID !== id; });
+      mostraTabella();
+      await eseguiSuDatabase("eliminare il bando", sb.from("bandi").delete().eq("id", id));
+    }
+
+    // "Protegge" un testo prima di metterlo nella pagina: se contiene simboli come < > " &
+    // il browser li mostra come testo invece di scambiarli per pezzi di HTML
+    function proteggi(testo) {
+      return String(testo ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // ===== FILTRI E ORDINAMENTO =====
+    // Restituisce i bandi da mostrare, già filtrati e ordinati secondo la barra sopra la tabella.
+    // Ogni bando si porta dietro il suo punteggio.
+    function bandiFiltratiEOrdinati() {
+      const cerca   = normalizza(document.getElementById("filtroCerca").value.trim());
+      const stato   = document.getElementById("filtroStato").value;
+      const area    = document.getElementById("filtroArea").value;
+      const ordine  = document.getElementById("ordinaPer").value;
+
+      // 1) Prepara l'elenco con il punteggio di ogni bando
+      let elenco = bandi.map(function (bando) {
+        return { bando: bando, punteggio: calcolaPunteggio(bando) };
+      });
+
+      // 2) Filtri: un bando resta solo se supera TUTTI i filtri attivi
+      elenco = elenco.filter(function (e) {
+        const b = e.bando;
+        if (stato === "Scaduto") {
+          if (!(giorniAllaScadenza(b.Scadenza) < 0)) return false;   // "Scaduto" guarda la data, non lo stato
+        } else if (stato !== "Tutti" && b.Stato !== stato) return false;
+        if (area !== "Tutte" && b.Area_Tematica !== area) return false;
+        if (cerca !== "") {
+          const testo = normalizza([b.ID, b.Titolo, b.Ente_Erogatore, b.Parole_Chiave,
+                                    b.Descrizione_Breve, b.Note].join(" "));
+          if (!testo.includes(cerca)) return false;
+        }
+        return true;
+      });
+
+      // 3) Ordinamento
+      elenco.sort(function (a, b) {
+        if (ordine === "punteggio") return b.punteggio.punti - a.punteggio.punti;      // dal più alto
+        if (ordine === "scadenza")  return String(a.bando.Scadenza).localeCompare(String(b.bando.Scadenza)); // dalla più vicina
+        if (ordine === "budget")    return (Number(b.bando.Budget_Max_EUR) || 0) - (Number(a.bando.Budget_Max_EUR) || 0); // dal più alto
+        return String(a.bando.ID).localeCompare(String(b.bando.ID));                   // per codice
+      });
+
+      return elenco;
+    }
+
+    // Rimette tutti i filtri al valore iniziale
+    function azzeraFiltri() {
+      document.getElementById("filtroCerca").value = "";
+      document.getElementById("filtroStato").value = "Tutti";
+      document.getElementById("filtroArea").value  = "Tutte";
+      document.getElementById("ordinaPer").value   = "punteggio";
+      mostraTabella();
+    }
+
+    // Riempie il menu "Area" con le stesse aree del modulo "Aggiungi bando"
+    function preparaFiltroArea() {
+      const menu = document.getElementById("filtroArea");
+      document.querySelectorAll("#campoArea option").forEach(function (o) {
+        const opzione = document.createElement("option");
+        opzione.textContent = o.textContent;
+        menu.appendChild(opzione);
+      });
+    }
+
+    // Disegna la tabella con le colonne principali
+    function mostraTabella() {
+      const colonne = ["ID", "Titolo", "Ente_Erogatore", "Area_Tematica", "Budget_Max_EUR", "Scadenza"];
+
+      let html = "<table><tr><th>Punteggio</th>";
+      colonne.forEach(function (c) { html += "<th>" + c.replace(/_/g, " ") + "</th>"; });
+      html += "<th>Stato</th><th>Note</th><th></th></tr>";
+
+      // Prima di disegnare, applichiamo filtri e ordinamento scelti nella barra
+      const daMostrare = bandiFiltratiEOrdinati();
+      document.getElementById("conteggio").textContent =
+        "Mostrati " + daMostrare.length + " bandi su " + bandi.length;
+
+      daMostrare.forEach(function (elemento) {
+        const bando = elemento.bando;
+        const p = elemento.punteggio;
+
+        // La riga prende un colore in base allo stato (es. classe "stato-idoneo")
+        // Se il bando è scaduto aggiungiamo anche la classe "scaduto" (riga rossa chiara)
+        const scaduto = giorniAllaScadenza(bando.Scadenza) < 0;
+        const classe = "stato-" + String(bando.Stato || "Nuovo").toLowerCase().replace(/ /g, "-") +
+                       (scaduto ? " scaduto" : "");
+        // data-id = il codice del bando: i pulsanti della riga lo leggono per sapere su quale bando agire
+        html += '<tr class="' + classe + '" data-id="' + proteggi(bando.ID) + '">';
+
+        // Prima colonna: il punteggio, colorato. Passando sopra col mouse si vede il calcolo
+        const livello = p.punti >= 70 ? "alto" : (p.punti >= 40 ? "medio" : "basso");
+        html += '<td><span class="punteggio ' + livello + '" title="' + proteggi(p.spiegazione) + '">' +
+                p.punti + "</span></td>";
+
+        // Colonne normali, solo da leggere
+        colonne.forEach(function (c) {
+          if (c === "Titolo") {
+            // Il titolo si può cliccare: si apre un riquadro con i dettagli del bando
+            const aperto = dettagliAperti.has(bando.ID) ? " open" : "";
+            html += '<td><details class="dettagli"' + aperto +
+                    ' ontoggle="ricordaDettaglio(this.closest(\'tr\').dataset.id, this.open)">' +
+                    "<summary>" + proteggi(bando.Titolo) + "</summary>" +
+                    "<p><b>Descrizione:</b> " + (proteggi(bando.Descrizione_Breve) || "—") + "</p>" +
+                    "<p><b>Parole chiave:</b> " + (proteggi(bando.Parole_Chiave) || "—") + "</p>" +
+                    "<p><b>Concetti trovati:</b> " + (proteggi(p.concettiTrovati.join(", ")) || "nessuno") + "</p>" +
+                    "<p><b>Calcolo del punteggio (" + p.punti + "/100):</b></p><ul>" +
+                    p.spiegazione.split("\n").map(function (riga) { return "<li>" + proteggi(riga) + "</li>"; }).join("") +
+                    "</ul>" +
+                    "</details></td>";
+          } else {
+            html += "<td>" + proteggi(bando[c]) + "</td>";
+          }
+        });
+
+        // Colonna Stato: un bollino "SCADUTO" automatico (se la data è passata)
+        // e sotto il menu a tendina con i quattro stati di lavoro, che resta modificabile
+        html += "<td>" + (scaduto ? '<span class="bollino-scaduto">SCADUTO</span>' : "") +
+                '<select onchange="cambiaStato(this.closest(\'tr\').dataset.id, this.value)">';
+        STATI.forEach(function (s) {
+          const scelto = (s === bando.Stato) ? " selected" : "";
+          html += "<option" + scelto + ">" + s + "</option>";
+        });
+        html += "</select></td>";
+
+        // Colonna Note: una casella di testo libero
+        html += '<td><input type="text" class="nota" placeholder="Aggiungi una nota..." value="' +
+                proteggi(bando.Note) + '" oninput="cambiaNota(this.closest(\'tr\').dataset.id, this.value)"></td>';
+        // (oninput = reagisce a ogni lettera scritta: la nota si salva appena smetti di scrivere)
+
+        // Ultima colonna: pulsante per modificare (✎) ed eliminare (✕) solo questo bando
+        html += '<td class="azioni-riga">' +
+                '<button class="modifica" title="Modifica questo bando" onclick="apriModifica(this.closest(\'tr\').dataset.id)">✎</button>' +
+                '<button class="elimina" title="Elimina questo bando" onclick="eliminaBando(this.closest(\'tr\').dataset.id)">✕</button></td>';
+
+        html += "</tr>";
+      });
+
+      html += "</table>";
+
+      // Se non c'è nessun bando da mostrare, al posto della tabella vuota spieghiamo cosa fare
+      if (bandi.length === 0) {
+        html = '<div class="vuoto">Nessun bando in elenco. Premi <b>Carica CSV</b> oppure <b>+ Nuovo bando</b> per iniziare.</div>';
+      } else if (daMostrare.length === 0) {
+        html = '<div class="vuoto">Nessun bando corrisponde ai filtri scelti. Prova <b>Azzera filtri</b>.</div>';
+      }
+
+      // Se qualcuno sta scrivendo una nota, ricordiamo dov'è il cursore: la tabella sta per essere
+      // ridisegnata (es. perché un collega ha modificato un altro bando) e il cursore andrebbe perso
+      const attivo = document.activeElement;
+      let notaAttiva = null;
+      if (attivo && attivo.classList.contains("nota")) {
+        notaAttiva = { id: attivo.closest("tr").dataset.id, inizio: attivo.selectionStart, fine: attivo.selectionEnd };
+      }
+
+      document.getElementById("contenitoreTabella").innerHTML = html;
+
+      if (notaAttiva) {
+        const riga = Array.from(document.querySelectorAll("#contenitoreTabella tr"))
+                          .find(function (r) { return r.dataset.id === notaAttiva.id; });
+        const casella = riga && riga.querySelector(".nota");
+        if (casella) { casella.focus(); casella.setSelectionRange(notaAttiva.inizio, notaAttiva.fine); }
+      }
+      aggiornaRiepilogo();
+    }
+
+    // ===== RIEPILOGO =====
+    // Aggiorna i numeri in alto (contano sempre TUTTI i bandi, non solo quelli filtrati)
+    function aggiornaRiepilogo() {
+      let alta = 0, idonei = 0, inScadenza = 0, scaduti = 0;
+
+      bandi.forEach(function (b) {
+        if (calcolaPunteggio(b).punti >= 70) alta++;
+        if (b.Stato === "Idoneo") idonei++;
+        const giorni = giorniAllaScadenza(b.Scadenza);
+        if (giorni >= 0 && giorni < GIORNI_PREAVVISO) inScadenza++;
+        if (giorni < 0) scaduti++;
+      });
+
+      document.getElementById("numScaduti").textContent = scaduti;
+
+      document.getElementById("numTotali").textContent   = bandi.length;
+      document.getElementById("numAlta").textContent     = alta;
+      document.getElementById("numIdonei").textContent   = idonei;
+      document.getElementById("numScadenza").textContent = inScadenza;
+    }
+
+    // ===== ALL'APERTURA DELLA PAGINA =====
+    // Si collega al database e, se l'utente aveva già fatto l'accesso, entra direttamente
+    async function avvia() {
+      preparaFiltroArea();
+      concetti = leggiConcetti(CONCETTI_INIZIALI);
+      const messaggio = document.getElementById("messaggioAccesso");
+
+      if (!window.supabase) {
+        messaggio.textContent = "Impossibile caricare la libreria di Supabase: controlla la connessione a internet.";
+        return;
+      }
+      if (SUPABASE_URL.startsWith("INCOLLA") || SUPABASE_KEY.startsWith("INCOLLA")) {
+        messaggio.textContent = "App non ancora configurata: inserisci URL e chiave di Supabase nel codice.";
+        return;
+      }
+
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const { data } = await sb.auth.getSession();          // l'accesso viene ricordato dal browser
+      if (data.session) entra(data.session.user);
+    }
+    avvia();
+  </script>
+</body>
+</html>
