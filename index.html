@@ -118,6 +118,14 @@
     .utente button { margin-left: 8px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.6);
                      background: transparent; color: white; cursor: pointer; }
     #statoSync { display: block; margin-top: 4px; opacity: 0.85; }
+
+    /* ===== VALORE ATTESO ===== */
+    .valore { font-weight: bold; white-space: nowrap; cursor: help; }
+    .valore small { display: block; font-weight: normal; font-size: 12px; color: #555; }
+    .valore.positivo { color: #1e7b34; }               /* conviene: verde */
+    .valore.negativo { color: #b00020; }               /* costa più di quanto rende: rosso */
+    .da-stimare { font-size: 12px; color: #888; font-style: italic; cursor: help; }
+    .criteri input.costo { width: 90px; padding: 6px; margin: 0 6px; }
   </style>
 </head>
 <body>
@@ -168,6 +176,7 @@
     <div class="scheda"><div class="numero" id="numIdonei">0</div><div class="etichetta">Idonei</div></div>
     <div class="scheda"><div class="numero" id="numScadenza">0</div><div class="etichetta">In scadenza (entro 14 giorni)</div></div>
     <div class="scheda"><div class="numero rosso" id="numScaduti">0</div><div class="etichetta">Bandi scaduti</div></div>
+    <div class="scheda"><div class="numero" id="numValore">0 €</div><div class="etichetta">Valore atteso dei bandi in lavorazione (In analisi + Idonei)</div></div>
   </div>
 
   <!-- Barra di filtri e ordinamento: ogni modifica ridisegna subito la tabella -->
@@ -195,6 +204,8 @@
         <option value="punteggio">Punteggio (dal più alto)</option>
         <option value="scadenza">Scadenza (dalla più vicina)</option>
         <option value="budget">Budget (dal più alto)</option>
+        <option value="valore">Valore atteso (dal più alto)</option>
+        <option value="rendimento">Rendimento per ora (dal più alto)</option>
         <option value="id">Codice ID</option>
       </select>
     </label>
@@ -228,6 +239,8 @@
       <tr><td>Descrizione_Breve</td><td>no</td><td>Una o due frasi</td><td>Contributi per servizi di consulenza...</td></tr>
       <tr><td>Stato</td><td>no</td><td>Nuovo, In analisi, Idoneo o Scartato. Se vuoto: Nuovo</td><td>Nuovo</td></tr>
       <tr><td>Note</td><td>no</td><td>Testo libero</td><td></td></tr>
+      <tr><td>Ore_Stimate</td><td>no</td><td>Ore di lavoro previste per preparare la domanda (solo il numero)</td><td>40</td></tr>
+      <tr><td>Probabilita</td><td>no</td><td>Bassa, Media o Alta</td><td>Media</td></tr>
     </table>
     <p class="spiegazione">
       La prima riga del file deve contenere i nomi delle colonne. Maiuscole, spazi e ordine delle colonne non contano
@@ -248,6 +261,24 @@
     <textarea id="campoConcetti" rows="7"></textarea>
     <button onclick="aggiornaConcetti()">Salva criteri e ricalcola</button>
     <button onclick="ripristinaConcetti()" style="background:#777">Ripristina criteri iniziali</button>
+  </details>
+
+  <!-- Riquadro per spiegare e impostare il valore atteso (in fondo, chiuso) -->
+  <details class="criteri">
+    <summary><b>Valore atteso: come si calcola</b> (clicca per aprire)</summary>
+    <p class="spiegazione">
+      Il valore atteso risponde alla domanda <b>"ne vale la pena?"</b>:<br>
+      <b>Valore atteso = Budget × Probabilità di vincere − Ore stimate × Costo di un'ora di lavoro</b><br>
+      Probabilità: Bassa = 10%, Media = 30%, Alta = 60%.
+      Il <b>rendimento per ora</b> è il valore atteso diviso le ore: dice quanto "rende" ogni ora spesa sul bando.<br>
+      Si usa il budget massimo del bando, quindi è una stima ottimistica: serve a confrontare i bandi tra loro,
+      non a prevedere l'incasso. Ore e probabilità si inseriscono con la matita ✎ di ogni bando.
+    </p>
+    <label class="spiegazione">Costo (o valore) di un'ora di lavoro di un socio:
+      <input type="number" id="campoCostoOrario" class="costo" min="0" step="1"> €/ora
+    </label>
+    <br>
+    <button onclick="salvaCostoOrario()">Salva e ricalcola</button>
   </details>
 
   </div>
@@ -299,6 +330,17 @@
       <label>Budget massimo (€)</label>
       <input type="number" id="campoBudget" min="0">
 
+      <label>Ore stimate per preparare la domanda</label>
+      <input type="number" id="campoOre" min="0" placeholder="es. 40">
+
+      <label>Probabilità di vincere</label>
+      <select id="campoProbabilita">
+        <option value="">Non ancora stimata</option>
+        <option value="Bassa">Bassa (10%)</option>
+        <option value="Media">Media (30%)</option>
+        <option value="Alta">Alta (60%)</option>
+      </select>
+
       <label>Scadenza *</label>
       <input type="date" id="campoScadenza">
 
@@ -338,7 +380,8 @@
 
     // Le colonne che il tool conosce, nell'ordine "ufficiale", e quelle senza cui non si può importare
     const COLONNE      = ["ID", "Titolo", "Ente_Erogatore", "Area_Tematica", "Budget_Max_EUR",
-                          "Scadenza", "Parole_Chiave", "Descrizione_Breve", "Stato", "Note"];
+                          "Scadenza", "Parole_Chiave", "Descrizione_Breve", "Stato", "Note",
+                          "Ore_Stimate", "Probabilita"];
     const OBBLIGATORIE = ["Titolo", "Scadenza"];
 
     // Quando l'utente sceglie un file, lo leggiamo
@@ -465,6 +508,10 @@
 
       // Budget: toglie simboli e punti delle migliaia (es. "€ 50.000" diventa 50000)
       b.Budget_Max_EUR = b.Budget_Max_EUR.replace(/[,.]\d{1,2}$/, "").replace(/\D/g, "");
+
+      // Ore stimate: solo il numero; Probabilità: riconosce "alta", "MEDIA"...; altrimenti vuota
+      b.Ore_Stimate = b.Ore_Stimate.replace(/[,.]\d+$/, "").replace(/\D/g, "");
+      b.Probabilita = Object.keys(PROBABILITA).find(function (p) { return normalizza(p) === normalizza(b.Probabilita); }) || "";
       return b;
     }
 
@@ -550,7 +597,8 @@
     const CAMPI_MODULO = {                    // campo del modulo -> colonna del bando
       campoTitolo: "Titolo", campoEnte: "Ente_Erogatore", campoArea: "Area_Tematica",
       campoBudget: "Budget_Max_EUR", campoScadenza: "Scadenza",
-      campoParole: "Parole_Chiave", campoDescrizione: "Descrizione_Breve"
+      campoParole: "Parole_Chiave", campoDescrizione: "Descrizione_Breve",
+      campoOre: "Ore_Stimate", campoProbabilita: "Probabilita"
     };
 
     // Pulsante "+ Nuovo bando": apre la finestra vuota
@@ -693,7 +741,8 @@
     const COLONNE_DATABASE = {
       ID: "id", Titolo: "titolo", Ente_Erogatore: "ente_erogatore", Area_Tematica: "area_tematica",
       Budget_Max_EUR: "budget_max_eur", Scadenza: "scadenza", Parole_Chiave: "parole_chiave",
-      Descrizione_Breve: "descrizione_breve", Stato: "stato", Note: "note"
+      Descrizione_Breve: "descrizione_breve", Stato: "stato", Note: "note",
+      Ore_Stimate: "ore_stimate", Probabilita: "probabilita"
     };
 
     // Da riga del database a bando della pagina
@@ -711,6 +760,8 @@
       const riga = {};
       COLONNE.forEach(function (c) { riga[COLONNE_DATABASE[c]] = String(bando[c] ?? "").trim(); });
       riga.budget_max_eur = riga.budget_max_eur === "" ? null : Number(riga.budget_max_eur);   // numero, o vuoto
+      riga.ore_stimate = riga.ore_stimate === "" ? null : Math.round(Number(riga.ore_stimate)); // numero intero, o vuoto
+      if (!(riga.probabilita in PROBABILITA)) riga.probabilita = null;                       // Bassa / Media / Alta, o vuoto
       if (!STATI.includes(riga.stato)) riga.stato = "Nuovo";
       return riga;
     }
@@ -769,7 +820,7 @@
     function avviaTempoReale() {
       sb.channel("bandoradar")
         .on("postgres_changes", { event: "*", schema: "public", table: "bandi" }, programmaRicarica)
-        .on("postgres_changes", { event: "*", schema: "public", table: "impostazioni" }, recuperaConcetti)
+        .on("postgres_changes", { event: "*", schema: "public", table: "impostazioni" }, function () { recuperaConcetti(); recuperaCostoOrario(); })
         .subscribe();
     }
 
@@ -803,6 +854,7 @@
       document.body.classList.add("connesso");
       document.getElementById("emailUtente").textContent = utente.email;
       await recuperaConcetti();
+      await recuperaCostoOrario();
       await ricaricaBandi();
       avviaTempoReale();
     }
@@ -860,7 +912,9 @@
         Parole_Chiave: "consulenza, analisi dati, software",
         Descrizione_Breve: "Sostituisci questa riga con i dati di un bando reale",
         Stato: "Nuovo",
-        Note: ""
+        Note: "",
+        Ore_Stimate: "40",
+        Probabilita: "Media"
       }], "modello_bandi_bandoradar.csv");
     }
 
@@ -1002,6 +1056,66 @@
       mostraTabella();
     }
 
+    // ===== VALORE ATTESO ("NE VALE LA PENA?") =====
+    // Probabilità di vincere associata a ogni livello (in percentuale)
+    const PROBABILITA = { "Bassa": 10, "Media": 30, "Alta": 60 };
+    const COSTO_ORARIO_INIZIALE = 15;          // € per ora di lavoro di un socio, se il team non ne ha salvato un altro
+    let costoOrario = COSTO_ORARIO_INIZIALE;
+
+    // Scrive un numero come importo in euro: 12000 -> "12.000 €"
+    function euro(n) {
+      return Math.round(n).toLocaleString("it-IT") + " €";
+    }
+
+    // Calcola il valore atteso di un bando e prepara la spiegazione del calcolo
+    function calcolaValore(bando) {
+      const mancano = [];
+      if (bando.Budget_Max_EUR === "") mancano.push("budget");
+      if (bando.Ore_Stimate === "")    mancano.push("ore stimate");
+      if (!(bando.Probabilita in PROBABILITA)) mancano.push("probabilità di vincere");
+      if (mancano.length > 0) return { calcolabile: false, motivo: "Per calcolarlo manca: " + mancano.join(", ") };
+      if (giorniAllaScadenza(bando.Scadenza) < 0) return { calcolabile: false, motivo: "Bando scaduto" };
+
+      const budget = Number(bando.Budget_Max_EUR);
+      const ore    = Number(bando.Ore_Stimate);
+      const p      = PROBABILITA[bando.Probabilita];
+      const ricavo = budget * p / 100;          // quanto ci si aspetta di ottenere "in media"
+      const costo  = ore * costoOrario;          // quanto costa il lavoro per preparare la domanda
+      const valore = ricavo - costo;
+      const perOra = ore > 0 ? valore / ore : null;
+
+      const spiegazione = [
+        "Ricavo atteso: " + euro(budget) + " × " + p + "% (probabilità " + bando.Probabilita.toLowerCase() + ") = " + euro(ricavo),
+        "Costo del lavoro: " + ore + " ore × " + euro(costoOrario) + "/ora = " + euro(costo),
+        "Valore atteso: " + euro(ricavo) + " − " + euro(costo) + " = " + euro(valore),
+        perOra === null ? "Rendimento per ora: non calcolabile (0 ore)" : "Rendimento per ora: " + euro(perOra) + " per ogni ora di lavoro"
+      ].join("\n");
+      return { calcolabile: true, valore: valore, perOra: perOra, spiegazione: spiegazione };
+    }
+
+    // Salva il costo orario per tutto il team e ricalcola
+    async function salvaCostoOrario() {
+      const valore = Number(document.getElementById("campoCostoOrario").value);
+      if (!(valore >= 0) || document.getElementById("campoCostoOrario").value === "") {
+        alert("Inserisci un costo orario valido (un numero, es. 15).");
+        return;
+      }
+      costoOrario = valore;
+      mostraTabella();
+      await eseguiSuDatabase("salvare il costo orario",
+        sb.from("impostazioni").upsert({ chiave: "costo_orario", valore: String(valore) }));
+    }
+
+    // Legge dal database il costo orario salvato dal team (se non c'è, usa quello iniziale)
+    async function recuperaCostoOrario() {
+      const { data } = await sb.from("impostazioni").select("valore").eq("chiave", "costo_orario").maybeSingle();
+      const numero = Number(data && data.valore);
+      costoOrario = (data && data.valore !== "" && numero >= 0) ? numero : COSTO_ORARIO_INIZIALE;
+      const campo = document.getElementById("campoCostoOrario");
+      if (document.activeElement !== campo) campo.value = costoOrario;
+      mostraTabella();
+    }
+
     // ===== DETTAGLI DEL BANDO =====
     // Ricorda quali riquadri di dettaglio sono aperti, così restano aperti
     // anche quando la tabella viene ridisegnata (es. dopo un cambio di stato)
@@ -1075,9 +1189,9 @@
       const area    = document.getElementById("filtroArea").value;
       const ordine  = document.getElementById("ordinaPer").value;
 
-      // 1) Prepara l'elenco con il punteggio di ogni bando
+      // 1) Prepara l'elenco con il punteggio e il valore atteso di ogni bando
       let elenco = bandi.map(function (bando) {
-        return { bando: bando, punteggio: calcolaPunteggio(bando) };
+        return { bando: bando, punteggio: calcolaPunteggio(bando), valore: calcolaValore(bando) };
       });
 
       // 2) Filtri: un bando resta solo se supera TUTTI i filtri attivi
@@ -1099,6 +1213,16 @@
       elenco.sort(function (a, b) {
         if (ordine === "punteggio") return b.punteggio.punti - a.punteggio.punti;      // dal più alto
         if (ordine === "scadenza")  return String(a.bando.Scadenza).localeCompare(String(b.bando.Scadenza)); // dalla più vicina
+        // Valore atteso e rendimento: i bandi non ancora stimati vanno in fondo
+        if (ordine === "valore") {
+          const va = a.valore.calcolabile ? a.valore.valore : -Infinity, vb = b.valore.calcolabile ? b.valore.valore : -Infinity;
+          return vb === va ? 0 : (vb > va ? 1 : -1);
+        }
+        if (ordine === "rendimento") {
+          const ra = (a.valore.calcolabile && a.valore.perOra !== null) ? a.valore.perOra : -Infinity;
+          const rb = (b.valore.calcolabile && b.valore.perOra !== null) ? b.valore.perOra : -Infinity;
+          return rb === ra ? 0 : (rb > ra ? 1 : -1);
+        }
         if (ordine === "budget")    return (Number(b.bando.Budget_Max_EUR) || 0) - (Number(a.bando.Budget_Max_EUR) || 0); // dal più alto
         return String(a.bando.ID).localeCompare(String(b.bando.ID));                   // per codice
       });
@@ -1131,7 +1255,7 @@
 
       let html = "<table><tr><th>Punteggio</th>";
       colonne.forEach(function (c) { html += "<th>" + c.replace(/_/g, " ") + "</th>"; });
-      html += "<th>Stato</th><th>Note</th><th></th></tr>";
+      html += "<th>Valore atteso</th><th>Stato</th><th>Note</th><th></th></tr>";
 
       // Prima di disegnare, applichiamo filtri e ordinamento scelti nella barra
       const daMostrare = bandiFiltratiEOrdinati();
@@ -1141,6 +1265,7 @@
       daMostrare.forEach(function (elemento) {
         const bando = elemento.bando;
         const p = elemento.punteggio;
+        const v = elemento.valore;
 
         // La riga prende un colore in base allo stato (es. classe "stato-idoneo")
         // Se il bando è scaduto aggiungiamo anche la classe "scaduto" (riga rossa chiara)
@@ -1169,11 +1294,24 @@
                     "<p><b>Calcolo del punteggio (" + p.punti + "/100):</b></p><ul>" +
                     p.spiegazione.split("\n").map(function (riga) { return "<li>" + proteggi(riga) + "</li>"; }).join("") +
                     "</ul>" +
+                    "<p><b>Valore atteso:</b></p>" +
+                    (v.calcolabile
+                      ? "<ul>" + v.spiegazione.split("\n").map(function (riga) { return "<li>" + proteggi(riga) + "</li>"; }).join("") + "</ul>"
+                      : "<p>" + proteggi(v.motivo) + ". Usa la matita ✎ per inserire ore e probabilità.</p>") +
                     "</details></td>";
           } else {
             html += "<td>" + proteggi(bando[c]) + "</td>";
           }
         });
+
+        // Colonna Valore atteso: importo (verde se conviene, rosso se no) e rendimento per ora
+        if (v.calcolabile) {
+          html += '<td><span class="valore ' + (v.valore >= 0 ? "positivo" : "negativo") + '" title="' + proteggi(v.spiegazione) + '">' +
+                  euro(v.valore) + (v.perOra !== null ? "<small>" + euro(v.perOra) + "/ora</small>" : "") + "</span></td>";
+        } else {
+          html += '<td><span class="da-stimare" title="' + proteggi(v.motivo) + '">' +
+                  (v.motivo === "Bando scaduto" ? "—" : "da stimare") + "</span></td>";
+        }
 
         // Colonna Stato: un bollino "SCADUTO" automatico (se la data è passata)
         // e sotto il menu a tendina con i quattro stati di lavoro, che resta modificabile
@@ -1240,6 +1378,15 @@
       });
 
       document.getElementById("numScaduti").textContent = scaduti;
+
+      // Valore atteso totale dei bandi su cui il team sta lavorando
+      let valoreTotale = 0;
+      bandi.forEach(function (b) {
+        if (b.Stato !== "In analisi" && b.Stato !== "Idoneo") return;
+        const v = calcolaValore(b);
+        if (v.calcolabile) valoreTotale += v.valore;
+      });
+      document.getElementById("numValore").textContent = euro(valoreTotale);
 
       document.getElementById("numTotali").textContent   = bandi.length;
       document.getElementById("numAlta").textContent     = alta;
