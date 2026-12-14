@@ -126,6 +126,36 @@
     .valore.negativo { color: #b00020; }               /* costa più di quanto rende: rosso */
     .da-stimare { font-size: 12px; color: #888; font-style: italic; cursor: help; }
     .criteri input.costo { width: 90px; padding: 6px; margin: 0 6px; }
+
+    /* ===== VISTA RADAR ===== */
+    /* Interruttore Tabella | Radar nella barra dei filtri */
+    .gruppo-vista { display: flex; flex-direction: column; font-size: 13px; font-weight: bold; gap: 4px; }
+    .interruttore { display: flex; }
+    .interruttore button { border: 1px solid #1a3d6d; background: white; color: #1a3d6d; }
+    .interruttore button:first-child { border-radius: 6px 0 0 6px; }
+    .interruttore button:last-child  { border-radius: 0 6px 6px 0; border-left: none; }
+    .interruttore button.attivo { background: #1a3d6d; color: white; }
+
+    /* Il riquadro scuro che contiene il radar */
+    .radar-box { background: #0f2747; border-radius: 8px; margin-top: 12px; padding: 10px 10px 14px; }
+    svg.radar { width: 100%; max-width: 900px; display: block; margin: 0 auto; }
+    svg.radar text { font-family: Arial, sans-serif; }
+    .punto circle.pallino { cursor: pointer; stroke: white; stroke-width: 1.5; }
+    .punto:hover circle.pallino { stroke-width: 3.5; }
+    .legenda-radar { color: #dfe7f2; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 22px;
+                     justify-content: center; padding-top: 6px; }
+    .legenda-radar .colore { display: inline-block; width: 11px; height: 11px; border-radius: 50%;
+                             margin-right: 5px; vertical-align: -1px; border: 1px solid white; }
+
+    /* Riquadro che compare passando il mouse su un pallino */
+    #tooltipRadar { position: fixed; display: none; z-index: 20; pointer-events: none; max-width: 300px;
+                    background: white; border-radius: 6px; padding: 8px 11px; font-size: 13px; line-height: 1.45;
+                    box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+    #tooltipRadar b { color: #1a3d6d; }
+
+    /* Riga evidenziata quando si arriva dal radar */
+    tr.evidenziata td { animation: lampeggio 2.5s ease-out; }
+    @keyframes lampeggio { 0%, 50% { background: #ffe58a; } }
   </style>
 </head>
 <body>
@@ -209,12 +239,22 @@
         <option value="id">Codice ID</option>
       </select>
     </label>
+    <div class="gruppo-vista">Vista
+      <div class="interruttore">
+        <button id="pulsanteTabella" class="attivo" onclick="cambiaVista('tabella')">Tabella</button>
+        <button id="pulsanteRadar" onclick="cambiaVista('radar')">📡 Radar</button>
+      </div>
+    </div>
     <button onclick="azzeraFiltri()">Azzera filtri</button>
     <span id="conteggio"></span>
   </div>
 
   <!-- Qui dentro JavaScript "disegnerà" la tabella -->
   <div id="contenitoreTabella"></div>
+
+  <!-- Qui dentro JavaScript "disegnerà" il radar (visibile solo nella vista Radar) -->
+  <div id="contenitoreRadar" class="radar-box" style="display: none;"></div>
+  <div id="tooltipRadar"></div>
 
   <!-- Guida per preparare un file CSV nel formato giusto (in fondo, chiusa) -->
   <details class="criteri" id="guidaCSV">
@@ -1361,7 +1401,256 @@
         const casella = riga && riga.querySelector(".nota");
         if (casella) { casella.focus(); casella.setSelectionRange(notaAttiva.inizio, notaAttiva.fine); }
       }
+
+      // Vista Radar: nasconde la tabella e disegna il radar con gli stessi bandi (già filtrati).
+      // Se non c'è nessun bando da mostrare, resta visibile il messaggio della tabella.
+      const contenitoreRadar = document.getElementById("contenitoreRadar");
+      if (vistaAttuale === "radar" && daMostrare.length > 0) {
+        document.getElementById("contenitoreTabella").style.display = "none";
+        contenitoreRadar.style.display = "block";
+        disegnaRadar(daMostrare);
+      } else {
+        document.getElementById("contenitoreTabella").style.display = "block";
+        contenitoreRadar.style.display = "none";
+      }
       aggiornaRiepilogo();
+    }
+
+    // ===== VISTA RADAR =====
+    // Un secondo modo di guardare gli stessi bandi: ogni bando è un pallino.
+    //   distanza dal centro = giorni alla scadenza (centro = oggi)
+    //   spicchio            = area tematica
+    //   grandezza           = budget
+    //   colore              = punteggio (verde / giallo / grigio, come in tabella)
+    let vistaAttuale = "tabella";              // "tabella" oppure "radar"
+
+    // Gli spicchi del radar, in senso orario partendo dall'alto (nome lungo = come nel CSV, nome corto = etichetta)
+    const SPICCHI_RADAR = [
+      { area: "Consulenza Aziendale",      nome: "Consulenza" },
+      { area: "Innovazione Digitale & AI", nome: "Digitale & AI" },
+      { area: "Formazione & Competenze",   nome: "Formazione" },
+      { area: "Terzo Settore & Sociale",   nome: "Sociale" },
+      { area: "Marketing & Export",        nome: "Marketing & Export" },
+      { area: "Sostenibilità & Energia",   nome: "Sostenibilità" },
+      { area: "Agricoltura",               nome: "Agricoltura" },
+      { area: "Sicurezza & Edilizia",      nome: "Sicurezza & Edilizia" },
+      { area: null,                        nome: "Altre aree" }        // tutte le aree non elencate sopra
+    ];
+    const GIORNI_RADAR  = 90;                       // il bordo del radar = 90 giorni (oltre, i pallini stanno sul bordo)
+    const ANELLI_RADAR  = [14, 30, 60, 90];          // i cerchi disegnati, in giorni
+    const COLORI_RADAR  = { alto: "#2fbf55", medio: "#f0b429", basso: "#c9ced6" };
+
+    // Pulsanti "Tabella" e "Radar"
+    function cambiaVista(vista) {
+      vistaAttuale = vista;
+      document.getElementById("pulsanteTabella").classList.toggle("attivo", vista === "tabella");
+      document.getElementById("pulsanteRadar").classList.toggle("attivo", vista === "radar");
+      document.getElementById("tooltipRadar").style.display = "none";
+      mostraTabella();
+    }
+
+    // Trasforma un codice (es. "BND-07") in un numero tra 0 e 1, sempre lo stesso per lo stesso codice:
+    // serve a "spargere" i pallini dentro lo spicchio, così non stanno tutti sulla stessa linea
+    function numeroDaCodice(testo) {
+      let h = 7;
+      for (let i = 0; i < testo.length; i++) h = (h * 31 + testo.charCodeAt(i)) % 100003;
+      return (h % 1000) / 1000;
+    }
+
+    // Disegna il radar con i bandi indicati (quelli già filtrati della tabella)
+    function disegnaRadar(elenco) {
+      const LARGHEZZA = 900, ALTEZZA = 760;
+      const cx = 450, cy = 375;                    // centro del radar
+      const R = 290, R0 = 16;                      // raggio esterno e raggio del "centro" (oggi)
+      const n = SPICCHI_RADAR.length, ampiezza = 2 * Math.PI / n;
+
+      // Da (distanza, angolo) a coordinate sul disegno. Angolo 0 = in alto, poi in senso orario
+      function punto(r, a) { return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; }
+      function raggio(giorni) { return R0 + (R - R0) * Math.min(giorni, GIORNI_RADAR) / GIORNI_RADAR; }
+      function f(x) { return x.toFixed(1); }
+
+      // 1) Prepara i pallini: solo bandi con una scadenza valida e non ancora scaduti
+      let nascosti = 0;
+      const conteggio = SPICCHI_RADAR.map(function () { return 0; });
+      const budgetMassimo = Math.max(1, ...elenco.map(function (e) { return Number(e.bando.Budget_Max_EUR) || 0; }));
+      const pallini = [];
+      elenco.forEach(function (e) {
+        const b = e.bando;
+        const giorni = giorniAllaScadenza(b.Scadenza);
+        if (isNaN(giorni) || giorni < 0) { nascosti++; return; }
+        let s = SPICCHI_RADAR.findIndex(function (sp) { return sp.area === b.Area_Tematica; });
+        if (s === -1) s = n - 1;                                     // area sconosciuta: "Altre aree"
+        conteggio[s]++;
+        const angolo = s * ampiezza + ampiezza * (0.15 + 0.7 * numeroDaCodice(String(b.ID)));
+        const [x, y] = punto(raggio(giorni), angolo);
+        const budget = Number(b.Budget_Max_EUR) || 0;
+        const dimensione = 6 + 16 * Math.sqrt(budget / budgetMassimo);
+        const livello = e.punteggio.punti >= 70 ? "alto" : (e.punteggio.punti >= 40 ? "medio" : "basso");
+        pallini.push({ id: b.ID, x: x, y: y, dimensione: dimensione, livello: livello,
+                       urgente: giorni < GIORNI_PREAVVISO, budget: budget,
+                       spicchio: s, raggioGiusto: raggio(giorni) });
+      });
+
+      // Se due pallini si sovrappongono, li allontaniamo un po' a ogni giro (fino a 80 giri).
+      // Restano nel loro spicchio e quasi alla loro distanza dal centro (al massimo 14 punti in più o in meno),
+      // così il disegno resta corretto ma ogni pallino si vede e si può cliccare.
+      for (let giro = 0; giro < 80; giro++) {
+        let spostati = false;
+        for (let i = 0; i < pallini.length; i++) {
+          for (let j = i + 1; j < pallini.length; j++) {
+            const a = pallini[i], b = pallini[j];
+            let dx = b.x - a.x, dy = b.y - a.y;
+            let distanza = Math.sqrt(dx * dx + dy * dy);
+            const minima = a.dimensione + b.dimensione + 3;
+            if (distanza >= minima) continue;
+            if (distanza < 0.01) { dx = 1; dy = 0; distanza = 1; }
+            const spinta = (minima - distanza) / 2;
+            a.x -= dx / distanza * spinta; a.y -= dy / distanza * spinta;
+            b.x += dx / distanza * spinta; b.y += dy / distanza * spinta;
+            spostati = true;
+          }
+        }
+        // Riporta ogni pallino dentro i suoi limiti (spicchio e distanza dal centro)
+        pallini.forEach(function (p) {
+          let r = Math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy));
+          let ang = Math.atan2(p.x - cx, cy - p.y);
+          if (ang < 0) ang += 2 * Math.PI;
+          const margine = Math.min(0.5, (p.dimensione + 2) / Math.max(r, 1));
+          const inizio = p.spicchio * ampiezza + margine, fine = (p.spicchio + 1) * ampiezza - margine;
+          // se l'angolo è finito fuori dallo spicchio lo rimettiamo al bordo più vicino
+          if (inizio < fine && (ang < inizio || ang > fine)) {
+            const meta = (p.spicchio + 0.5) * ampiezza;
+            let diff = ang - meta;
+            while (diff > Math.PI) diff -= 2 * Math.PI;
+            while (diff < -Math.PI) diff += 2 * Math.PI;
+            ang = diff < 0 ? inizio : fine;
+          }
+          r = Math.max(p.raggioGiusto - 14, Math.min(p.raggioGiusto + 14, r));
+          r = Math.min(r, R - p.dimensione * 0.3);
+          [p.x, p.y] = punto(r, ang);
+        });
+        if (!spostati) break;
+      }
+      pallini.sort(function (a, b) { return b.budget - a.budget; });   // i grandi sotto, i piccoli sopra
+
+      let svg = '<svg class="radar" viewBox="0 0 ' + LARGHEZZA + " " + ALTEZZA + '">' +
+        "<defs>" +
+        '<radialGradient id="sfondoRadar"><stop offset="0%" stop-color="#1d4f7a"/><stop offset="100%" stop-color="#0b1f3a"/></radialGradient>' +
+        '<linearGradient id="sciaRadar" gradientUnits="userSpaceOnUse" x1="' + f(cx - R * 0.8) + '" y1="0" x2="' + cx + '" y2="0">' +
+        '<stop offset="0%" stop-color="#4be37a" stop-opacity="0"/><stop offset="100%" stop-color="#4be37a" stop-opacity="0.35"/></linearGradient>' +
+        "</defs>";
+
+      // 2) Sfondo e spicchi (uno sì e uno no leggermente più chiaro)
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="url(#sfondoRadar)" stroke="#4be37a" stroke-opacity="0.5"/>';
+      SPICCHI_RADAR.forEach(function (sp, i) {
+        const [x0, y0] = punto(R, i * ampiezza), [x1, y1] = punto(R, (i + 1) * ampiezza);
+        if (i % 2 === 0) {
+          svg += '<path d="M' + cx + " " + cy + " L" + f(x0) + " " + f(y0) + " A" + R + " " + R + " 0 0 1 " + f(x1) + " " + f(y1) +
+                 ' Z" fill="white" fill-opacity="0.035"/>';
+        }
+        svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + f(x0) + '" y2="' + f(y0) + '" stroke="#4be37a" stroke-opacity="0.18"/>';
+
+        // Nome dello spicchio, fuori dal cerchio, con il numero di bandi
+        const meta = (i + 0.5) * ampiezza;
+        const [tx, ty] = punto(R + 26, meta);
+        const ancora = Math.sin(meta) > 0.25 ? "start" : (Math.sin(meta) < -0.25 ? "end" : "middle");
+        svg += '<text x="' + f(tx) + '" y="' + f(ty + 5) + '" text-anchor="' + ancora + '" font-size="15" fill="' +
+               (conteggio[i] > 0 ? "#e6eef8" : "#6f86a3") + '">' + proteggi(sp.nome) +
+               ' <tspan font-weight="bold">(' + conteggio[i] + ")</tspan></text>";
+      });
+
+      // 3) Cerchi dei giorni (quello dei 14 giorni è rosso: sotto scatta la penalità del punteggio)
+      ANELLI_RADAR.forEach(function (g) {
+        const r = raggio(g), urgente = (g === GIORNI_PREAVVISO);
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + f(r) + '" fill="none" stroke="' + (urgente ? "#ff6b6b" : "#4be37a") +
+               '" stroke-opacity="' + (urgente ? 0.7 : 0.3) + '" stroke-dasharray="' + (urgente ? "5 4" : "none") + '"/>';
+        svg += '<text x="' + (cx + 5) + '" y="' + f(cy - r - 4) + '" font-size="12" fill="' + (urgente ? "#ff9a9a" : "#8fd9a8") + '">' +
+               (g === GIORNI_RADAR ? g + "+ gg" : g + " gg") + "</text>";
+      });
+
+      // 4) Lancetta che gira (con la sua "scia" verde)
+      const [ax, ay] = punto(R, -0.8);
+      svg += '<g><path d="M' + cx + " " + cy + " L" + f(ax) + " " + f(ay) + " A" + R + " " + R + " 0 0 1 " + cx + " " + (cy - R) +
+             ' Z" fill="url(#sciaRadar)"/>' +
+             '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R) + '" stroke="#4be37a" stroke-width="2" stroke-opacity="0.8"/>' +
+             '<animateTransform attributeName="transform" type="rotate" from="0 ' + cx + " " + cy + '" to="360 ' + cx + " " + cy +
+             '" dur="6s" repeatCount="indefinite"/></g>';
+
+      // 5) Centro = oggi
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="#4be37a"/>' +
+             '<text x="' + cx + '" y="' + (cy + 20) + '" text-anchor="middle" font-size="12" fill="#8fd9a8">oggi</text>';
+
+      // 6) I pallini dei bandi (quelli che scadono entro 14 giorni hanno un alone rosso che pulsa)
+      pallini.forEach(function (p) {
+        svg += '<g class="punto" data-id="' + proteggi(p.id) + '">';
+        if (p.urgente) {
+          svg += '<circle cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="' + f(p.dimensione) + '" fill="none" stroke="#ff6b6b" stroke-width="2">' +
+                 '<animate attributeName="r" from="' + f(p.dimensione) + '" to="' + f(p.dimensione + 14) + '" dur="1.6s" repeatCount="indefinite"/>' +
+                 '<animate attributeName="opacity" from="0.9" to="0" dur="1.6s" repeatCount="indefinite"/></circle>';
+        }
+        svg += '<circle class="pallino" cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="' + f(p.dimensione) + '" fill="' +
+               COLORI_RADAR[p.livello] + '" fill-opacity="0.9"/></g>';
+      });
+      svg += "</svg>";
+
+      // 7) Legenda sotto il radar
+      let legenda = '<div class="legenda-radar">' +
+        '<span><span class="colore" style="background:' + COLORI_RADAR.alto + '"></span>Punteggio 70+</span>' +
+        '<span><span class="colore" style="background:' + COLORI_RADAR.medio + '"></span>40-69</span>' +
+        '<span><span class="colore" style="background:' + COLORI_RADAR.basso + '"></span>sotto 40</span>' +
+        "<span>Più vicino al centro = scade prima</span>" +
+        "<span>Pallino più grande = budget più alto</span>" +
+        '<span style="color:#ff9a9a">Alone rosso = scade entro ' + GIORNI_PREAVVISO + " giorni</span>" +
+        "<span>Passa il mouse su un pallino per i dettagli, cliccalo per aprirlo in tabella</span>";
+      if (nascosti > 0) legenda += '<span style="color:#9fb3cc">' + nascosti + (nascosti === 1 ? " bando scaduto non mostrato" : " bandi scaduti o senza data valida non mostrati") + "</span>";
+      legenda += "</div>";
+
+      const contenitore = document.getElementById("contenitoreRadar");
+      contenitore.innerHTML = svg + legenda;
+      contenitore.onmousemove = mostraDettaglioRadar;
+      contenitore.onmouseleave = function () { document.getElementById("tooltipRadar").style.display = "none"; };
+      contenitore.onclick = function (evento) {
+        const punto = evento.target.closest(".punto");
+        if (punto) apriDalRadar(punto.dataset.id);
+      };
+    }
+
+    // Riquadro con i dettagli del bando quando il mouse è sopra un pallino
+    function mostraDettaglioRadar(evento) {
+      const tooltip = document.getElementById("tooltipRadar");
+      const punto = evento.target.closest(".punto");
+      const bando = punto && trovaBando(punto.dataset.id);
+      if (!bando) { tooltip.style.display = "none"; return; }
+
+      const giorni = giorniAllaScadenza(bando.Scadenza);
+      const v = calcolaValore(bando);
+      tooltip.innerHTML =
+        "<b>" + proteggi(bando.ID + " - " + bando.Titolo) + "</b><br>" +
+        proteggi(bando.Area_Tematica || "Area non indicata") + "<br>" +
+        "Scadenza: " + proteggi(bando.Scadenza) + (giorni === 0 ? " (scade oggi)" : " (tra " + giorni + " giorni)") + "<br>" +
+        "Budget: " + (bando.Budget_Max_EUR ? euro(Number(bando.Budget_Max_EUR)) : "non indicato") + "<br>" +
+        "Punteggio: " + calcolaPunteggio(bando).punti + "/100 · Stato: " + proteggi(bando.Stato) + "<br>" +
+        "Valore atteso: " + (v.calcolabile ? euro(v.valore) : "da stimare");
+      tooltip.style.display = "block";
+
+      // Posiziona il riquadro vicino al mouse, senza farlo uscire dallo schermo
+      let x = evento.clientX + 16, y = evento.clientY + 16;
+      if (x + tooltip.offsetWidth > window.innerWidth - 8)  x = evento.clientX - tooltip.offsetWidth - 16;
+      if (y + tooltip.offsetHeight > window.innerHeight - 8) y = evento.clientY - tooltip.offsetHeight - 16;
+      tooltip.style.left = x + "px";
+      tooltip.style.top  = y + "px";
+    }
+
+    // Clic su un pallino: torna alla tabella con quel bando aperto ed evidenziato
+    function apriDalRadar(id) {
+      dettagliAperti.add(id);
+      cambiaVista("tabella");
+      const riga = Array.from(document.querySelectorAll("#contenitoreTabella tr"))
+                        .find(function (r) { return r.dataset.id === id; });
+      if (riga) {
+        riga.scrollIntoView({ behavior: "smooth", block: "center" });
+        riga.classList.add("evidenziata");
+      }
     }
 
     // ===== RIEPILOGO =====
