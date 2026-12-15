@@ -2,38 +2,68 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BandoRadar</title>
 
   <!-- ===== CSS: l'ASPETTO della pagina (colori, spazi, caratteri) ===== -->
   <style>
+    /* ===== PALETTE CROMATICA CENTRALIZZATA ===== */
+    :root {
+      --colore-viola-scuro: #7a5ea8; /* rgb(122, 94, 168) */
+      --colore-viola: #983c8e;       /* rgb(152, 60, 142) */
+      --colore-bianco: #ffffff;      /* rgb(255, 255, 255) */
+      --colore-grigio: #efefef;      /* rgb(239, 239, 239) */
+      --colore-nero: #2b2e33;        /* rgb(43, 46, 51) */
+
+      --bg-pagina: var(--colore-grigio);
+      --bg-superficie: var(--colore-bianco);
+      --bg-superficie-soft: #f7f6f9;
+      --bg-scuro: var(--colore-nero);
+      --testo-principale: var(--colore-nero);
+      --testo-secondario: rgba(43, 46, 51, 0.74);
+      --brand-primario: var(--colore-viola);
+      --brand-secondario: var(--colore-viola-scuro);
+      --bordo-chiaro: rgba(43, 46, 51, 0.14);
+      --bordo-brand: rgba(122, 94, 168, 0.35);
+      --tint-viola: rgba(152, 60, 142, 0.11);
+      --tint-viola-scuro: rgba(122, 94, 168, 0.12);
+      --ombra-card: 0 2px 10px rgba(43, 46, 51, 0.06);
+      --ombra-hover: 0 8px 20px rgba(122, 94, 168, 0.16);
+    }
+
     /* ===== IMPOSTAZIONI GENERALI ===== */
-    body  { font-family: Arial, sans-serif; margin: 0; background: #f5f6f8; color: #222; }
+    body  { font-family: Arial, sans-serif; margin: 0; background: var(--bg-pagina); color: var(--testo-principale); }
     .contenuto { padding: 20px 30px 40px; }
     button { font-family: inherit; }
 
-    /* ===== INTESTAZIONE (la fascia blu in alto) ===== */
-    .intestazione { background: #1a3d6d; color: white; padding: 18px 30px;
-                    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
-    .intestazione h1 { margin: 0; font-size: 26px; }
-    .intestazione p  { margin: 4px 0 0; font-size: 14px; opacity: 0.85; }
-    .azioni { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pulsante { padding: 9px 16px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.6);
-                background: transparent; color: white; font-size: 14px; cursor: pointer; }
-    .pulsante:hover { background: rgba(255,255,255,0.15); }
-    .pulsante.principale { background: #f0b429; border-color: #f0b429; color: #1a1a1a; font-weight: bold; }
-    .pulsante.principale:hover { background: #ffc94d; }
+    /* ===== INTESTAZIONE (la fascia scura in alto) ===== */
+    .intestazione { background: var(--bg-scuro); color: var(--colore-bianco); padding: 15px 28px;
+                    border-bottom: 3px solid var(--brand-primario);
+                    display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+    .intestazione h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+    .intestazione p  { margin: 3px 0 0; font-size: 12.5px; opacity: 0.78; }
+    .azioni { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .pulsante { padding: 7px 12px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.34);
+                background: rgba(255, 255, 255, 0.06); color: var(--colore-bianco); font-size: 13px;
+                cursor: pointer; white-space: nowrap; transition: background-color 0.16s ease, border-color 0.16s ease; }
+    .pulsante:hover { background: rgba(122, 94, 168, 0.32); border-color: rgba(255, 255, 255, 0.65); }
+    .pulsante.principale { background: var(--brand-primario); border-color: var(--brand-primario);
+                           color: var(--colore-bianco); font-weight: bold; }
+    .pulsante.principale:hover { background: var(--brand-secondario); border-color: var(--brand-secondario); }
 
-    /* ===== RIEPILOGO (i quattro riquadri con i numeri) ===== */
+    /* ===== RIEPILOGO (i riquadri con i numeri) ===== */
     .riepilogo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-    .scheda { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; }
-    .scheda .numero { font-size: 28px; font-weight: bold; color: #1a3d6d; }
-    .scheda .etichetta { font-size: 13px; color: #555; }
+    .scheda { background: var(--bg-superficie); border: 1px solid var(--bordo-chiaro); border-radius: 8px; padding: 12px 16px;
+              box-shadow: var(--ombra-card); }
+    .scheda .numero { font-size: 28px; font-weight: bold; color: var(--brand-secondario); }
+    .scheda .etichetta { font-size: 13px; color: var(--testo-secondario); }
 
     /* ===== TABELLA ===== */
-    table { border-collapse: collapse; width: 100%; background: white; margin-top: 12px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 14px; }
-    th    { background: #1a3d6d; color: white; position: sticky; top: 0; }
-    .vuoto { background: white; border: 1px dashed #bbb; padding: 30px; text-align: center; color: #555; margin-top: 12px; }
+    table { border-collapse: collapse; width: 100%; background: var(--bg-superficie); margin-top: 12px; }
+    th, td { border: 1px solid var(--bordo-chiaro); padding: 8px; text-align: left; font-size: 14px; }
+    th    { background: var(--bg-scuro); color: var(--colore-bianco); position: sticky; top: 0; }
+    .vuoto { background: var(--bg-superficie); border: 1px dashed var(--bordo-brand); padding: 30px; text-align: center;
+             color: var(--testo-secondario); margin-top: 12px; border-radius: 8px; }
 
     /* ===== COLORI DEGLI STATI =====
        Per cambiare un colore, sostituisci il codice dopo "background:"
@@ -42,120 +72,457 @@
     tr.stato-nuovo td      { background: #ffffff; }                /* bianco */
     tr.stato-in-analisi td { background: #fff6d6; }                /* giallo chiaro */
     tr.stato-idoneo td     { background: #dff3e3; }                /* verde chiaro */
-    tr.stato-scartato td   { background: #eeeeee; color: #888888; } /* grigio, testo grigio */
-    tr.scaduto td          { background: #fbe4e4; color: #777777; } /* rosso chiaro: bando scaduto (vale su tutti gli stati) */
+    tr.stato-scartato td   { background: #e9e9ec; color: #6e727a; } /* grigio, testo attenuato */
+    tr.scaduto td          { background: #fbe4e4; color: #6e727a; } /* rosso chiaro: bando scaduto (vale su tutti gli stati) */
 
     /* Bollino rosso "SCADUTO" nella colonna Stato e numero rosso nel riepilogo */
     .bollino-scaduto { display: block; width: fit-content; margin-bottom: 4px; padding: 2px 6px; border-radius: 4px;
-                       background: #b00020; color: white; font-size: 11px; font-weight: bold; }
+                       background: #b00020; color: var(--colore-bianco); font-size: 11px; font-weight: bold; }
     .scheda .numero.rosso { color: #b00020; }
 
-    td .nota { width: 100%; min-width: 160px; padding: 4px; box-sizing: border-box; }
+    td .nota { width: 100%; min-width: 160px; padding: 4px; box-sizing: border-box;
+               border: 1px solid var(--bordo-chiaro); border-radius: 4px; color: var(--testo-principale); }
     .elimina  { background: none; border: none; color: #b00020; font-size: 16px; cursor: pointer; }
-    .modifica { background: none; border: none; color: #1a3d6d; font-size: 17px; cursor: pointer; }
+    .modifica { background: none; border: none; color: var(--brand-secondario); font-size: 17px; cursor: pointer; }
+    .modifica:hover { color: var(--brand-primario); }
     .azioni-riga { white-space: nowrap; }      /* tiene ✎ e ✕ sulla stessa riga */
 
     /* Punteggio: un "bollino" colorato con il numero */
     .punteggio { display: inline-block; min-width: 34px; text-align: center; padding: 3px 6px;
                  border-radius: 10px; font-weight: bold; cursor: help; }
-    .punteggio.alto  { background: #1e7b34; color: white; }   /* 70 o più  */
-    .punteggio.medio { background: #e0a800; color: white; }   /* da 40 a 69 */
-    .punteggio.basso { background: #c9ced6; color: #333; }    /* sotto 40  */
+    .punteggio.alto  { background: #1e7b34; color: var(--colore-bianco); }   /* 70 o più  */
+    .punteggio.medio { background: #e0a800; color: var(--colore-bianco); }   /* da 40 a 69 */
+    .punteggio.basso { background: #d5d7dc; color: var(--testo-principale); } /* sotto 40  */
 
     /* ===== BARRA DI FILTRI E ORDINAMENTO ===== */
     .barra-filtri { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
-                    background: white; border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-top: 16px; }
+                    background: var(--bg-superficie); border: 1px solid var(--bordo-chiaro);
+                    border-radius: 8px; padding: 12px; margin-top: 16px; box-shadow: var(--ombra-card); }
     .barra-filtri label { display: flex; flex-direction: column; font-size: 13px; font-weight: bold; gap: 4px; }
-    .barra-filtri input, .barra-filtri select { padding: 6px; }
-    .barra-filtri button { padding: 7px 14px; cursor: pointer; }
-    #conteggio { font-size: 13px; color: #555; margin-left: auto; }
+    .barra-filtri input, .barra-filtri select { padding: 6px; border: 1px solid var(--bordo-chiaro);
+                                                border-radius: 6px; color: var(--testo-principale); background: var(--bg-superficie); }
+    .barra-filtri button { padding: 7px 14px; cursor: pointer; border-radius: 6px;
+                           border: 1px solid var(--bordo-brand); background: var(--bg-superficie); color: var(--brand-secondario); font-weight: 600; }
+    .barra-filtri button:hover { background: var(--tint-viola-scuro); }
+    #conteggio { font-size: 13px; color: var(--testo-secondario); margin-left: auto; }
 
     /* Dettagli che si aprono cliccando sul titolo */
-    .dettagli summary { cursor: pointer; color: #1a3d6d; font-weight: bold; }
+    .dettagli summary { cursor: pointer; color: var(--brand-secondario); font-weight: bold; }
     .dettagli p { margin: 6px 0 0; font-size: 13px; }
     .dettagli ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
 
     /* ===== RIQUADRO DEI CRITERI DI PUNTEGGIO (in fondo alla pagina) ===== */
-    .criteri { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-top: 24px; }
-    .criteri summary { cursor: pointer; }
-    .criteri textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 13px; padding: 6px; }
-    .criteri button { margin-top: 8px; padding: 8px 16px; background: #1a3d6d; color: white; border: none; cursor: pointer; }
-    .criteri .spiegazione { font-size: 13px; color: #555; }
+    .criteri { background: var(--bg-superficie); border: 1px solid var(--bordo-chiaro);
+               border-radius: 8px; padding: 16px; margin-top: 24px; box-shadow: var(--ombra-card); }
+    .criteri summary { cursor: pointer; color: var(--testo-principale); }
+    .criteri textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 13px; padding: 6px;
+                        border: 1px solid var(--bordo-chiaro); border-radius: 6px; color: var(--testo-principale); }
+    .criteri button { margin-top: 8px; padding: 8px 16px; background: var(--brand-primario);
+                      color: var(--colore-bianco); border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .criteri button:hover { background: var(--brand-secondario); }
+    .criteri .spiegazione { font-size: 13px; color: var(--testo-secondario); }
     table.guida th, table.guida td { font-size: 13px; vertical-align: top; }
 
     /* ===== FINESTRA "NUOVO BANDO" (si apre sopra la pagina) ===== */
     dialog.modulo { border: none; border-radius: 10px; padding: 0; width: min(560px, 92vw);
-                    box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
-    dialog.modulo::backdrop { background: rgba(0, 0, 0, 0.45); }    /* lo sfondo scuro dietro la finestra */
-    .modulo .testata { background: #1a3d6d; color: white; padding: 14px 20px;
+                    max-height: 92vh; overflow-y: auto; box-shadow: 0 12px 42px rgba(43, 46, 51, 0.35);
+                    background: var(--bg-superficie); color: var(--testo-principale); }
+    dialog.modulo::backdrop { background: rgba(43, 46, 51, 0.58); }    /* lo sfondo scuro dietro la finestra */
+    .modulo .testata { background: var(--bg-scuro); color: var(--colore-bianco); padding: 14px 20px;
+                       border-bottom: 2px solid var(--brand-primario);
                        display: flex; justify-content: space-between; align-items: center; }
     .modulo .testata h3 { margin: 0; }
-    .modulo .chiudi { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+    .modulo .chiudi { background: none; border: none; color: var(--colore-bianco); font-size: 20px; cursor: pointer; }
     .modulo .corpo { padding: 6px 20px 20px; }
-    .modulo label { display: block; margin-top: 10px; font-size: 14px; font-weight: bold; }
-    .modulo input, .modulo select, .modulo textarea { width: 100%; padding: 6px; box-sizing: border-box; margin-top: 4px; }
+    .modulo label { display: block; margin-top: 10px; font-size: 14px; font-weight: bold; color: var(--testo-principale); }
+    .modulo input, .modulo select, .modulo textarea { width: 100%; padding: 7px 9px; box-sizing: border-box; margin-top: 4px;
+                                                      border: 1px solid var(--bordo-chiaro); border-radius: 6px;
+                                                      color: var(--testo-principale); background: var(--bg-superficie); }
     .modulo .pulsanti { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-    .modulo .pulsanti button { padding: 8px 16px; border-radius: 6px; cursor: pointer; border: 1px solid #1a3d6d; }
-    .modulo .conferma { background: #1a3d6d; color: white; }
-    .modulo .annulla  { background: white; color: #1a3d6d; }
+    .modulo .pulsanti button { padding: 8px 16px; border-radius: 6px; cursor: pointer; border: 1px solid var(--brand-secondario); font-weight: 600; }
+    .modulo .conferma { background: var(--brand-primario); border-color: var(--brand-primario); color: var(--colore-bianco); }
+    .modulo .conferma:hover { background: var(--brand-secondario); border-color: var(--brand-secondario); }
+    .modulo .annulla  { background: var(--bg-superficie); color: var(--brand-secondario); }
+    .modulo .annulla:hover { background: var(--tint-viola-scuro); }
 
     /* ===== ACCESSO (schermata di login) =====
        Finché non si fa l'accesso, la pagina mostra solo questa schermata */
-    body:not(.connesso) .azioni, body:not(.connesso) .utente, body:not(.connesso) .contenuto { display: none; }
+    body:not(.connesso) .nav-principale, body:not(.connesso) .azioni, body:not(.connesso) .utente, body:not(.connesso) .contenuto { display: none; }
     body.connesso #schermataAccesso { display: none; }
-    #schermataAccesso { max-width: 380px; margin: 60px auto; background: white; border: 1px solid #ddd;
-                        border-radius: 10px; padding: 24px 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-    #schermataAccesso h2 { margin: 0 0 6px; color: #1a3d6d; }
+    #schermataAccesso { max-width: 380px; margin: 60px auto; background: var(--bg-superficie); border: 1px solid var(--bordo-chiaro);
+                        border-radius: 12px; padding: 24px 28px; box-shadow: 0 6px 24px rgba(43, 46, 51, 0.10); }
+    #schermataAccesso h2 { margin: 0 0 6px; color: var(--brand-primario); }
     #schermataAccesso label { display: block; margin-top: 14px; font-size: 14px; font-weight: bold; }
-    #schermataAccesso input { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px; }
+    #schermataAccesso input { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px;
+                              border: 1px solid var(--bordo-chiaro); border-radius: 6px; color: var(--testo-principale); }
     #schermataAccesso button { width: 100%; margin-top: 18px; padding: 10px; border: none; border-radius: 6px;
-                               background: #1a3d6d; color: white; font-size: 15px; cursor: pointer; }
+                               background: var(--brand-primario); color: var(--colore-bianco); font-size: 15px; font-weight: bold; cursor: pointer; }
+    #schermataAccesso button:hover { background: var(--brand-secondario); }
     #schermataAccesso button:disabled { opacity: 0.6; cursor: wait; }
     #messaggioAccesso { color: #b00020; font-size: 14px; min-height: 18px; margin: 12px 0 0; }
 
-    /* Utente collegato e stato del salvataggio, nella fascia blu */
-    .utente { font-size: 13px; text-align: right; }
-    .utente button { margin-left: 8px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.6);
-                     background: transparent; color: white; cursor: pointer; }
-    #statoSync { display: block; margin-top: 4px; opacity: 0.85; }
+    /* Utente collegato e stato del salvataggio, nella fascia scura */
+    .utente { font-size: 12.5px; text-align: right; line-height: 1.35; }
+    .utente button { margin-left: 8px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.40);
+                     background: transparent; color: var(--colore-bianco); font-size: 12px; cursor: pointer; }
+    .utente button:hover { background: rgba(122, 94, 168, 0.35); }
+    #statoSync { display: block; margin-top: 4px; opacity: 0.82; font-size: 12px; }
 
     /* ===== VALORE ATTESO ===== */
     .valore { font-weight: bold; white-space: nowrap; cursor: help; }
-    .valore small { display: block; font-weight: normal; font-size: 12px; color: #555; }
+    .valore small { display: block; font-weight: normal; font-size: 12px; color: var(--testo-secondario); }
     .valore.positivo { color: #1e7b34; }               /* conviene: verde */
     .valore.negativo { color: #b00020; }               /* costa più di quanto rende: rosso */
-    .da-stimare { font-size: 12px; color: #888; font-style: italic; cursor: help; }
+    .da-stimare { font-size: 12px; color: var(--testo-secondario); font-style: italic; cursor: help; }
     .criteri input.costo { width: 90px; padding: 6px; margin: 0 6px; }
 
     /* ===== VISTA RADAR ===== */
     /* Interruttore Tabella | Radar nella barra dei filtri */
     .gruppo-vista { display: flex; flex-direction: column; font-size: 13px; font-weight: bold; gap: 4px; }
     .interruttore { display: flex; }
-    .interruttore button { border: 1px solid #1a3d6d; background: white; color: #1a3d6d; }
+    .interruttore button { border: 1px solid var(--brand-secondario); background: var(--bg-superficie); color: var(--brand-secondario); }
     .interruttore button:first-child { border-radius: 6px 0 0 6px; }
     .interruttore button:last-child  { border-radius: 0 6px 6px 0; border-left: none; }
-    .interruttore button.attivo { background: #1a3d6d; color: white; }
+    .interruttore button.attivo { background: var(--brand-primario); border-color: var(--brand-primario); color: var(--colore-bianco); }
 
     /* Il riquadro scuro che contiene il radar */
-    .radar-box { background: #0f2747; border-radius: 8px; margin-top: 12px; padding: 10px 10px 14px; }
+    .radar-box { background: var(--bg-scuro); border-radius: 10px; margin-top: 12px; padding: 12px 12px 16px;
+                 border: 1px solid rgba(122, 94, 168, 0.35); }
     svg.radar { width: 100%; max-width: 900px; display: block; margin: 0 auto; }
     svg.radar text { font-family: Arial, sans-serif; }
-    .punto circle.pallino { cursor: pointer; stroke: white; stroke-width: 1.5; }
+    .punto circle.pallino { cursor: pointer; stroke: var(--colore-bianco); stroke-width: 1.5; }
     .punto:hover circle.pallino { stroke-width: 3.5; }
-    .legenda-radar { color: #dfe7f2; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 22px;
-                     justify-content: center; padding-top: 6px; }
+    .legenda-radar { color: rgba(255, 255, 255, 0.88); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 22px;
+                     justify-content: center; padding-top: 8px; }
     .legenda-radar .colore { display: inline-block; width: 11px; height: 11px; border-radius: 50%;
-                             margin-right: 5px; vertical-align: -1px; border: 1px solid white; }
+                             margin-right: 5px; vertical-align: -1px; border: 1px solid var(--colore-bianco); }
 
     /* Riquadro che compare passando il mouse su un pallino */
     #tooltipRadar { position: fixed; display: none; z-index: 20; pointer-events: none; max-width: 300px;
-                    background: white; border-radius: 6px; padding: 8px 11px; font-size: 13px; line-height: 1.45;
-                    box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
-    #tooltipRadar b { color: #1a3d6d; }
+                    background: var(--bg-superficie); color: var(--testo-principale); border: 1px solid var(--bordo-brand);
+                    border-radius: 6px; padding: 8px 11px; font-size: 13px; line-height: 1.45;
+                    box-shadow: 0 6px 18px rgba(43, 46, 51, 0.28); }
+    #tooltipRadar b { color: var(--brand-primario); }
 
     /* Riga evidenziata quando si arriva dal radar */
     tr.evidenziata td { animation: lampeggio 2.5s ease-out; }
-    @keyframes lampeggio { 0%, 50% { background: #ffe58a; } }
+    @keyframes lampeggio { 0%, 50% { background: rgba(152, 60, 142, 0.22); } }
+
+    /* Contenitore tabella scrollabile su schermi piccoli */
+    #contenitoreTabella { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* ===== NAVIGAZIONE PRINCIPALE NELL'HEADER ===== */
+    .nav-principale { display: inline-flex; align-items: center; gap: 4px; padding: 4px;
+                      border-radius: 999px; background: rgba(255, 255, 255, 0.09);
+                      border: 1px solid rgba(255, 255, 255, 0.18); }
+    .nav-btn { border: none; border-radius: 999px; padding: 6px 15px; font-size: 13.5px; font-weight: 600;
+               background: transparent; color: rgba(255, 255, 255, 0.88); cursor: pointer; white-space: nowrap;
+               transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; }
+    .nav-btn:hover { background: rgba(122, 94, 168, 0.35); color: var(--colore-bianco); }
+    .nav-btn.attivo { background: var(--brand-primario); color: var(--colore-bianco); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); }
+    .nav-btn:focus-visible { outline: 2px solid var(--colore-viola-scuro); outline-offset: 2px; }
+
+    /* ===== SCHERMATA HOME ===== */
+    .vista-home { max-width: 1180px; margin: 0 auto; padding-top: 4px; display: flex; flex-direction: column; gap: 24px; }
+
+    /* Hero a due colonne */
+    .home-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(270px, 0.9fr);
+                 gap: 32px; align-items: center; padding: 36px 40px; border-radius: 18px;
+                 background: linear-gradient(135deg, var(--colore-nero) 0%, #3d314d 58%, var(--colore-viola-scuro) 100%);
+                 border: 1px solid rgba(122, 94, 168, 0.28);
+                 color: var(--colore-bianco); box-shadow: 0 14px 34px rgba(43, 46, 51, 0.18);
+                 position: relative; overflow: hidden; }
+    .home-hero-testo { position: relative; z-index: 1; }
+    .home-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px;
+                  border-radius: 999px; font-size: 11.5px; font-weight: bold; letter-spacing: 0.05em;
+                  text-transform: uppercase; background: rgba(152, 60, 142, 0.28);
+                  border: 1px solid rgba(255, 255, 255, 0.26); color: var(--colore-bianco); margin-bottom: 16px; }
+    .home-hero h2 { margin: 0 0 14px; font-size: clamp(25px, 3vw, 33px); line-height: 1.18; letter-spacing: -0.02em;
+                    max-width: 520px; color: var(--colore-bianco); }
+    .home-hero p  { margin: 0 0 26px; font-size: 15.5px; line-height: 1.65; color: rgba(255, 255, 255, 0.88);
+                    max-width: 500px; }
+    .home-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-home-primario { padding: 12px 22px; border-radius: 9px; border: none; background: var(--brand-primario);
+                         color: var(--colore-bianco); font-size: 15px; font-weight: bold; cursor: pointer;
+                         box-shadow: 0 6px 16px rgba(152, 60, 142, 0.36);
+                         transition: transform 0.16s ease, background-color 0.16s ease; }
+    .btn-home-primario:hover { background: var(--brand-secondario); transform: translateY(-1px); }
+    .btn-home-secondario { padding: 12px 20px; border-radius: 9px;
+                           border: 1px solid rgba(255, 255, 255, 0.34);
+                           background: rgba(255, 255, 255, 0.09); color: var(--colore-bianco);
+                           font-size: 14px; font-weight: 600; cursor: pointer;
+                           backdrop-filter: blur(4px);
+                           transition: background-color 0.16s ease, transform 0.16s ease; }
+    .btn-home-secondario:hover { background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
+
+    /* Radar grafico della Home */
+    .home-radar-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px;
+                       padding: 18px 20px 14px; border-radius: 16px;
+                       background: rgba(43, 46, 51, 0.34); border: 1px solid rgba(255, 255, 255, 0.10);
+                       position: relative; z-index: 1; }
+    .home-radar-svg { width: 100%; max-width: 248px; height: auto; display: block;
+                      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.25)); }
+    .radar-sweep { transform-origin: 140px 140px; animation: radarSweep 8s linear infinite; }
+    .radar-blip-pulse { transform-box: fill-box; transform-origin: center;
+                        animation: blipPulse 2.4s ease-out infinite; }
+    @keyframes radarSweep {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes blipPulse {
+      0%   { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .home-radar-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px;
+                        border-radius: 999px; font-size: 12px; color: var(--colore-bianco);
+                        background: rgba(43, 46, 51, 0.86); border: 1px solid rgba(152, 60, 142, 0.50); }
+    .home-radar-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-primario);
+                      box-shadow: 0 0 8px var(--brand-primario); display: inline-block; }
+
+    /* Griglia KPI Home */
+    .home-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .home-kpi-card { text-align: left; background: var(--bg-superficie); border: 1px solid var(--bordo-chiaro);
+                     border-top: 3px solid var(--brand-secondario); border-radius: 14px;
+                     padding: 20px 22px; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+                     box-shadow: 0 3px 12px rgba(43, 46, 51, 0.05);
+                     transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; }
+    .home-kpi-card:hover { transform: translateY(-3px); border-color: var(--brand-primario); border-top-color: var(--brand-primario);
+                           box-shadow: 0 10px 24px rgba(122, 94, 168, 0.16); }
+    .home-kpi-card:focus-visible { outline: 2px solid var(--brand-primario); outline-offset: 2px; }
+    .kpi-valore { font-size: 32px; font-weight: bold; color: var(--brand-secondario); line-height: 1.08; letter-spacing: -0.02em; }
+    .kpi-valore.verde { color: var(--brand-primario); }
+    .kpi-valore.rosso { color: #b00020; }
+    .kpi-label { font-size: 14px; font-weight: bold; color: var(--testo-principale); margin-top: 2px; }
+    .kpi-hint  { font-size: 12px; font-weight: 600; color: var(--brand-secondario); margin-top: 4px; }
+
+    /* Sezione inferiore Home (Bandi caldi a sinistra, Legenda punteggio a destra) */
+    .home-op-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr); gap: 20px; align-items: stretch; }
+    .home-card { background: var(--bg-superficie); border: 1px solid var(--bordo-chiaro); border-radius: 14px;
+                 padding: 24px 26px; box-shadow: 0 3px 12px rgba(43, 46, 51, 0.05);
+                 display: flex; flex-direction: column; }
+    .home-card h3 { margin: 0 0 8px; font-size: 18px; color: var(--brand-secondario); }
+    .home-card-desc { margin: 0 0 16px; font-size: 13.5px; color: var(--testo-secondario); line-height: 1.5; }
+
+    /* Lista dinamica "Bandi più caldi e urgenti" */
+    .bandi-caldi-lista { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .bando-caldo-item { width: 100%; box-sizing: border-box; text-align: left; padding: 13px 15px; border-radius: 10px;
+                        border: 1px solid var(--bordo-chiaro); background: var(--bg-superficie-soft); cursor: pointer;
+                        display: flex; flex-direction: column; gap: 7px;
+                        transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease; }
+    .bando-caldo-item:hover { border-color: var(--brand-primario); background: var(--tint-viola-scuro); transform: translateY(-1px); }
+    .bando-caldo-item:focus-visible { outline: 2px solid var(--brand-primario); outline-offset: 2px; }
+    .bando-caldo-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .bando-caldo-titolo { font-size: 14px; font-weight: bold; color: var(--testo-principale); line-height: 1.35; }
+    .bando-caldo-ente { font-size: 12.5px; color: var(--testo-secondario); margin-top: 2px; }
+    .bando-caldo-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; }
+    .caldo-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+                  background: var(--colore-bianco); border: 1px solid var(--bordo-chiaro); color: var(--testo-principale); }
+    .caldo-pill.urgente { background: #fdecec; border-color: rgba(176, 0, 32, 0.30); color: #b00020; }
+    .caldo-pill.vicina  { background: var(--tint-viola); border-color: rgba(152, 60, 142, 0.35); color: var(--brand-primario); }
+    .bando-caldo-azione { margin-left: auto; font-weight: bold; color: var(--brand-secondario); white-space: nowrap; }
+    .bandi-caldi-vuoto { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+                         padding: 24px 16px; border-radius: 10px; border: 1px dashed var(--bordo-brand);
+                         background: var(--bg-superficie-soft); color: var(--testo-secondario); font-size: 13.5px; line-height: 1.5; }
+
+    /* Azioni compatte nel box punteggio */
+    .home-card-azioni { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px;
+                        border-top: 1px solid var(--bordo-chiaro); }
+    .btn-home-link { flex: 1; min-width: 130px; padding: 9px 12px; border-radius: 8px;
+                     border: 1px solid var(--bordo-brand); background: var(--bg-superficie-soft);
+                     color: var(--brand-secondario); font-size: 13px; font-weight: bold; cursor: pointer; text-align: center;
+                     transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease; }
+    .btn-home-link:hover { background: var(--tint-viola-scuro); border-color: var(--brand-secondario); }
+    .btn-home-link.primario { background: var(--brand-primario); border-color: var(--brand-primario); color: var(--colore-bianco); }
+    .btn-home-link.primario:hover { background: var(--brand-secondario); border-color: var(--brand-secondario); }
+
+    /* Box formula punteggio */
+    .formula-lista { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
+    .formula-voce { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+                    padding: 11px 14px; border-radius: 9px; background: var(--bg-superficie-soft); border: 1px solid var(--bordo-chiaro);
+                    font-size: 13px; }
+    .formula-voce strong { color: var(--brand-secondario); }
+    .formula-punti { font-weight: bold; white-space: nowrap; color: var(--brand-secondario);
+                     background: var(--tint-viola-scuro); padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+    .formula-punti.penalita { background: #fdecec; color: #b00020; }
+    .formula-legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; padding-top: 14px;
+                       border-top: 1px solid var(--bordo-chiaro); font-size: 12px; color: var(--testo-secondario); align-items: center; }
+    .formula-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-weight: bold; font-size: 11px; }
+    .formula-pill.alto  { background: #1e7b34; color: var(--colore-bianco); }
+    .formula-pill.medio { background: #e0a800; color: var(--colore-bianco); }
+    .formula-pill.basso { background: #d5d7dc; color: var(--testo-principale); }
+
+    /* ===== MODALE DETTAGLIO BANDO ===== */
+    table tr[data-id] td { cursor: pointer; }
+    table tr[data-id] td.cella-controllo,
+    table tr[data-id] td.azioni-riga { cursor: default; }
+    table tr[data-id]:hover td { filter: brightness(0.98); }
+    .titolo-bando { background: none; border: none; padding: 0; margin: 0; font: inherit;
+                    font-weight: bold; color: var(--brand-secondario); text-align: left; cursor: pointer; }
+    .titolo-bando:hover { color: var(--brand-primario); text-decoration: underline; }
+    .titolo-bando:focus-visible { outline: 2px solid var(--brand-primario); outline-offset: 2px; border-radius: 3px; }
+
+    dialog.dettaglio-bando { width: min(740px, 94vw); max-height: 90vh; padding: 0; overflow: hidden; }
+    dialog.dettaglio-bando[open] { display: flex; flex-direction: column; }
+    .dettaglio-box { display: flex; flex-direction: column; width: 100%; max-height: 90vh; background: var(--bg-superficie); }
+    .dettaglio-testata { align-items: flex-start; gap: 14px; padding: 16px 22px; }
+    .det-testata-sx { flex: 1; min-width: 0; }
+    .det-meta-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .det-id-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px;
+                    font-weight: bold; background: rgba(255, 255, 255, 0.14); color: var(--colore-bianco);
+                    border: 1px solid rgba(255, 255, 255, 0.28); }
+    .det-stato-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .det-stato-badge.stato-nuovo      { background: var(--colore-grigio); color: var(--testo-principale); }
+    .det-stato-badge.stato-in-analisi { background: #fff0b8; color: #734c00; }
+    .det-stato-badge.stato-idoneo     { background: #d4f0dc; color: #155c27; }
+    .det-stato-badge.stato-scartato   { background: #dcdde0; color: #4b4f56; }
+    .det-urgenza-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .det-urgenza-badge.scaduto   { background: #b00020; color: var(--colore-bianco); }
+    .det-urgenza-badge.imminente { background: var(--brand-primario); color: var(--colore-bianco); }
+    .dettaglio-testata h3 { margin: 0; font-size: 20px; line-height: 1.3; color: var(--colore-bianco); word-break: break-word; }
+    .det-testata-dx { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .det-punteggio-pill { font-size: 14px; padding: 5px 11px; border-radius: 999px; cursor: default;
+                          border: 1px solid rgba(255, 255, 255, 0.35); }
+
+    .dettaglio-corpo { padding: 18px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+    .det-griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    .det-campo { background: var(--bg-superficie-soft); border: 1px solid var(--bordo-chiaro); border-radius: 9px; padding: 10px 12px; }
+    .det-campo.span2 { grid-column: 1 / -1; }
+    .det-campo-label { display: block; font-size: 11px; font-weight: bold; text-transform: uppercase;
+                       letter-spacing: 0.04em; color: var(--testo-secondario); margin-bottom: 4px; }
+    .det-campo-valore { font-size: 14px; font-weight: 600; color: var(--testo-principale); word-break: break-word; }
+    .det-campo-valore.rosso { color: #b00020; }
+    .det-campo-valore.verde { color: #1e7b34; }
+
+    .det-sezione { border: 1px solid var(--bordo-chiaro); border-radius: 10px; padding: 14px 16px; background: var(--bg-superficie); }
+    .det-sezione h4 { margin: 0 0 8px; font-size: 14px; color: var(--brand-secondario); display: flex;
+                      justify-content: space-between; align-items: center; gap: 8px; }
+    .det-descrizione { margin: 0; font-size: 14px; line-height: 1.55; color: var(--testo-principale); white-space: pre-line; }
+    .det-tags-gruppi { display: flex; flex-direction: column; gap: 10px; }
+    .det-tag-lista { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .det-tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px;
+               background: var(--tint-viola-scuro); color: var(--brand-secondario); border: 1px solid var(--bordo-brand); }
+    .det-tag.concetto { background: var(--tint-viola); color: var(--brand-primario); border-color: rgba(152, 60, 142, 0.35); font-weight: 600; }
+    .det-vuoto-testo { font-size: 13px; color: var(--testo-secondario); font-style: italic; }
+
+    .det-calcolo-box { background: var(--bg-superficie-soft); border: 1px solid var(--bordo-chiaro); }
+    .det-calcolo-lista { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--testo-principale);
+                         display: flex; flex-direction: column; gap: 4px; }
+
+    .det-azioni-rapide { background: var(--bg-superficie-soft); border: 1px solid var(--bordo-brand); border-radius: 10px; padding: 14px 16px; }
+    .det-azioni-rapide h4 { margin: 0 0 10px; font-size: 14px; color: var(--brand-primario); }
+    .det-azioni-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .det-azioni-grid label { margin: 0; font-size: 13px; font-weight: bold; color: var(--testo-principale); display: block; }
+    .det-azioni-grid select,
+    .det-azioni-grid textarea { width: 100%; box-sizing: border-box; margin-top: 5px; padding: 7px 9px;
+                                border: 1px solid var(--bordo-chiaro); border-radius: 6px; font-family: inherit;
+                                font-size: 14px; background: var(--bg-superficie); color: var(--testo-principale); }
+    .det-azioni-grid textarea { resize: vertical; min-height: 70px; }
+    .det-sync-hint { display: block; margin-top: 8px; font-size: 12px; color: var(--testo-secondario); }
+
+    .dettaglio-footer { padding: 12px 22px; border-top: 1px solid var(--bordo-chiaro); background: var(--bg-superficie-soft);
+                        display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .dettaglio-footer button { padding: 9px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;
+                               border: 1px solid var(--brand-secondario); }
+    .dettaglio-footer .conferma { background: var(--brand-primario); border-color: var(--brand-primario); color: var(--colore-bianco); }
+    .dettaglio-footer .conferma:hover { background: var(--brand-secondario); border-color: var(--brand-secondario); }
+    .dettaglio-footer .annulla  { background: var(--bg-superficie); color: var(--brand-secondario); }
+    .dettaglio-footer .annulla:hover { background: var(--tint-viola-scuro); }
+
+    /* ===== IMPORTAZIONE DA PDF NEL MODULO ===== */
+    .pdf-import-bar { margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+                      border: 1px dashed var(--bordo-brand); background: var(--bg-superficie-soft);
+                      display: flex; align-items: center; justify-content: space-between;
+                      gap: 10px; flex-wrap: wrap; }
+    .pdf-import-bar p { margin: 0; font-size: 12.5px; color: var(--testo-principale); line-height: 1.4; flex: 1; min-width: 190px; }
+    .btn-pdf-modulo { padding: 7px 12px; border-radius: 6px; border: none;
+                      background: var(--brand-primario); color: var(--colore-bianco); font-size: 13px; font-weight: bold;
+                      cursor: pointer; white-space: nowrap; }
+    .btn-pdf-modulo:hover { background: var(--brand-secondario); }
+    .btn-pdf-modulo:disabled { opacity: 0.6; cursor: wait; }
+
+    .pdf-stato { display: none; margin-top: 10px; padding: 9px 12px; border-radius: 7px;
+                 font-size: 13px; line-height: 1.45; }
+    .pdf-stato.caricamento { display: block; background: var(--tint-viola-scuro); border: 1px solid var(--bordo-brand); color: var(--brand-secondario); }
+    .pdf-stato.ok          { display: block; background: #e8f6ec; border: 1px solid #a8ddb8; color: #155c27; }
+    .pdf-stato.avviso      { display: block; background: #fff6d6; border: 1px solid #f0cf70; color: #734c00; }
+    .pdf-stato.errore      { display: block; background: #fdecec; border: 1px solid #f2b2b2; color: #991b1b; }
+
+    /* Layout affiancato (1 colonna senza PDF -> 2 colonne con PDF caricato) */
+    dialog.modulo.con-pdf { width: min(1080px, 95vw); }
+    .modulo-layout { display: grid; grid-template-columns: 1fr; }
+    dialog.modulo.con-pdf .modulo-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: start; }
+    .modulo-col-form { min-width: 0; }
+    .modulo-col-pdf { display: none; min-width: 0; border-left: 1px solid var(--bordo-chiaro); background: var(--bg-superficie-soft);
+                      padding: 14px 18px 18px; box-sizing: border-box; }
+    dialog.modulo.con-pdf .modulo-col-pdf { display: flex; flex-direction: column; gap: 10px;
+                                            position: sticky; top: 0; max-height: calc(92vh - 54px); }
+
+    .pdf-pannello-testata { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .pdf-pannello-testata h4 { margin: 0; font-size: 15px; color: var(--brand-secondario); }
+    .pdf-meta { font-size: 12px; color: var(--testo-secondario); margin-top: 2px; word-break: break-word; }
+    .btn-chiudi-pdf { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--bordo-chiaro); background: var(--bg-superficie);
+                      color: var(--testo-principale); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn-chiudi-pdf:hover { background: var(--tint-viola-scuro); border-color: var(--brand-secondario); color: var(--brand-secondario); }
+
+    .pdf-toolbar { display: flex; flex-direction: column; gap: 8px; }
+    .pdf-cerca-riga { display: flex; align-items: center; gap: 6px; }
+    .pdf-cerca-riga input { flex: 1; margin: 0; padding: 7px 9px; border: 1px solid var(--bordo-chiaro);
+                            border-radius: 6px; font-size: 13px; background: var(--bg-superficie); color: var(--testo-principale); }
+    .pdf-nav-btn { padding: 6px 10px; border: 1px solid var(--bordo-chiaro); border-radius: 6px; background: var(--bg-superficie);
+                   color: var(--brand-secondario); font-size: 14px; font-weight: bold; cursor: pointer; line-height: 1.1; }
+    .pdf-nav-btn:hover { background: var(--tint-viola-scuro); border-color: var(--brand-secondario); }
+    .pdf-conteggio { font-size: 12px; color: var(--testo-secondario); white-space: nowrap; min-width: 72px; text-align: right; }
+
+    .pdf-preset-riga { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-pdf-preset { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--bordo-brand); background: var(--bg-superficie);
+                      color: var(--brand-secondario); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-pdf-preset:hover { background: var(--tint-viola-scuro); }
+    .btn-pdf-preset.attivo { background: var(--brand-primario); border-color: var(--brand-primario); color: var(--colore-bianco); }
+
+    .pdf-visore { flex: 1; min-height: 240px; max-height: 58vh; overflow-y: auto; background: var(--bg-superficie);
+                  border: 1px solid var(--bordo-chiaro); border-radius: 8px; padding: 12px 14px;
+                  font-family: Arial, sans-serif; font-size: 13px; line-height: 1.55; color: var(--testo-principale);
+                  white-space: pre-wrap; word-break: break-word; user-select: text; }
+    .pdf-visore mark.pdf-evidenza { background: rgba(122, 94, 168, 0.22); color: var(--testo-principale); padding: 0 2px; border-radius: 3px; }
+    .pdf-visore mark.pdf-evidenza.corrente { background: var(--brand-primario); color: var(--colore-bianco); outline: 2px solid var(--brand-secondario); font-weight: bold; }
+
+    /* Rispetto prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .radar-sweep, .radar-blip-pulse, tr.evidenziata td { animation: none !important; }
+      .pulsante, .nav-btn, .btn-home-primario, .btn-home-secondario, .home-kpi-card, .bando-caldo-item, .btn-home-link { transition: none !important; }
+    }
+
+    /* Responsività tablet / smartphone */
+    @media (max-width: 900px) {
+      .home-hero { grid-template-columns: 1fr; padding: 26px 24px; gap: 22px; }
+      .home-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .home-op-grid { grid-template-columns: 1fr; }
+      dialog.modulo.con-pdf .modulo-layout { grid-template-columns: 1fr; }
+      dialog.modulo.con-pdf .modulo-col-pdf { position: static; max-height: none; border-left: none;
+                                              border-top: 1px solid var(--bordo-chiaro); }
+      .pdf-visore { max-height: 42vh; }
+    }
+    @media (max-width: 600px) {
+      .intestazione { padding: 14px 16px; gap: 12px; }
+      .contenuto { padding: 16px 14px 32px; }
+      .nav-principale { width: 100%; justify-content: center; }
+      .nav-btn { flex: 1; text-align: center; }
+      .utente { text-align: left; width: 100%; }
+      .home-kpi-grid { grid-template-columns: 1fr; }
+      .home-hero { padding: 20px 18px; }
+      .home-card { padding: 18px 16px; }
+      .home-radar-svg { max-width: 215px; }
+      #schermataAccesso { margin: 24px 14px; padding: 20px; }
+      .dettaglio-testata { padding: 14px 16px; }
+      .dettaglio-testata h3 { font-size: 17px; }
+      .dettaglio-corpo { padding: 14px 16px; gap: 12px; }
+      .det-griglia, .det-azioni-grid { grid-template-columns: 1fr; }
+      .det-campo.span2 { grid-column: auto; }
+      .dettaglio-footer { padding: 12px 16px; }
+      .dettaglio-footer button { flex: 1; text-align: center; }
+      .pdf-import-bar { flex-direction: column; align-items: stretch; }
+      .btn-pdf-modulo { width: 100%; text-align: center; }
+    }
   </style>
 </head>
 <body>
@@ -168,11 +535,17 @@
       <h1>BandoRadar</h1>
       <p>Trova, valuta e gestisci i bandi più adatti a JESAP</p>
     </div>
+    <nav class="nav-principale" aria-label="Sezioni principali">
+      <button type="button" id="navHome" class="nav-btn attivo" aria-current="page" onclick="cambiaSezione('home')">Home</button>
+      <button type="button" id="navBandi" class="nav-btn" onclick="cambiaSezione('bandi')">Elenco Bandi</button>
+    </nav>
     <div class="azioni">
       <button class="pulsante principale" onclick="apriModulo()">+ Nuovo bando</button>
       <!-- Il vero selettore di file è nascosto: questo pulsante lo "clicca" al posto nostro -->
       <button class="pulsante" onclick="document.getElementById('sceltaFile').click()">Carica CSV</button>
       <input type="file" id="sceltaFile" accept=".csv" hidden>
+      <button class="pulsante" onclick="avviaSceltaPDF()">📄 Carica PDF</button>
+      <input type="file" id="sceltaPDF" accept="application/pdf,.pdf" hidden>
       <button class="pulsante" onclick="esportaCSV()">Esporta CSV</button>
       <button class="pulsante" onclick="svuotaElenco()">Svuota elenco</button>
     </div>
@@ -198,6 +571,132 @@
   </form>
 
   <div class="contenuto">
+
+  <!-- Schermata Home: vista iniziale dopo il login -->
+  <section id="vistaHome" class="vista-home">
+    <div class="home-hero">
+      <div class="home-hero-testo">
+        <span class="home-badge">JESAP · Gestione Bandi</span>
+        <h2>Il radar condiviso per intercettare i bandi giusti</h2>
+        <p>
+          BandoRadar raccoglie le opportunità di finanziamento, calcola automaticamente un punteggio di pertinenza
+          da 0 a 100 per JESAP e permette al team di fare screening collaborativo in tempo reale su stati, valore atteso e note.
+        </p>
+        <div class="home-cta">
+          <button type="button" class="btn-home-primario" onclick="cambiaSezione('bandi')">Vai ai bandi</button>
+          <button type="button" class="btn-home-secondario" onclick="vaiARadar()">Apri Vista Radar</button>
+        </div>
+      </div>
+
+      <div class="home-radar-wrap" aria-hidden="true">
+        <svg class="home-radar-svg" viewBox="0 0 280 280" role="img">
+          <defs>
+            <radialGradient id="homeRadarBg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#47395c" stop-opacity="0.96"/>
+              <stop offset="68%" stop-color="#342f3e" stop-opacity="0.98"/>
+              <stop offset="100%" stop-color="#2b2e33"/>
+            </radialGradient>
+            <linearGradient id="homeSweepGrad" gradientUnits="userSpaceOnUse" x1="140" y1="20" x2="244" y2="80">
+              <stop offset="0%" stop-color="#983c8e" stop-opacity="0.52"/>
+              <stop offset="100%" stop-color="#983c8e" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- Disco di base e anelli concentrici sottili -->
+          <circle cx="140" cy="140" r="126" fill="url(#homeRadarBg)" stroke="#7a5ea8" stroke-opacity="0.55" stroke-width="1.2"/>
+          <circle cx="140" cy="140" r="96" fill="none" stroke="#7a5ea8" stroke-opacity="0.28" stroke-width="0.9"/>
+          <circle cx="140" cy="140" r="66" fill="none" stroke="#7a5ea8" stroke-opacity="0.28" stroke-width="0.9"/>
+          <circle cx="140" cy="140" r="36" fill="none" stroke="#ff6b6b" stroke-opacity="0.52" stroke-width="0.9" stroke-dasharray="4 4"/>
+          <!-- Assi ortogonali e diagonali -->
+          <line x1="14" y1="140" x2="266" y2="140" stroke="#ffffff" stroke-opacity="0.12" stroke-width="0.9"/>
+          <line x1="140" y1="14" x2="140" y2="266" stroke="#ffffff" stroke-opacity="0.12" stroke-width="0.9"/>
+          <line x1="51" y1="51" x2="229" y2="229" stroke="#ffffff" stroke-opacity="0.07" stroke-width="0.8"/>
+          <line x1="229" y1="51" x2="51" y2="229" stroke="#ffffff" stroke-opacity="0.07" stroke-width="0.8"/>
+          <!-- Sweep rotante discreto -->
+          <g class="radar-sweep">
+            <path d="M140 140 L140 14 A126 126 0 0 1 249 77 Z" fill="url(#homeSweepGrad)"/>
+            <line x1="140" y1="140" x2="140" y2="14" stroke="#983c8e" stroke-width="1.8" stroke-opacity="0.88"/>
+          </g>
+          <!-- Target / blip decorativi coerenti con la legenda -->
+          <circle class="radar-blip-pulse" cx="192" cy="84" r="6" fill="none" stroke="#c97bc0" stroke-width="1.4"/>
+          <circle cx="192" cy="84" r="4.8" fill="#2fbf55" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="90" cy="96" r="4.2" fill="#f0b429" stroke="#ffffff" stroke-width="1.4"/>
+          <circle cx="176" cy="184" r="5.2" fill="#2fbf55" stroke="#ffffff" stroke-width="1.5"/>
+          <circle class="radar-blip-pulse" cx="122" cy="166" r="4.2" fill="none" stroke="#ff6b6b" stroke-width="1.4"/>
+          <circle cx="122" cy="166" r="3.8" fill="#ff6b6b" stroke="#ffffff" stroke-width="1.3"/>
+          <!-- Centro -->
+          <circle cx="140" cy="140" r="4.2" fill="#983c8e" stroke="#ffffff" stroke-width="1.2"/>
+        </svg>
+        <div class="home-radar-badge">
+          <span class="home-radar-dot"></span>
+          <span>Live · <strong id="homeRadarCount">0</strong> bandi monitorati</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Riepilogo rapido dinamico collegato a Supabase -->
+    <div class="home-kpi-grid">
+      <button type="button" class="home-kpi-card" onclick="vaiABandiConFiltro('tutti')">
+        <span class="kpi-valore" id="homeNumTotali">0</span>
+        <span class="kpi-label">Totale bandi</span>
+        <span class="kpi-hint">Vedi tutto l'elenco →</span>
+      </button>
+      <button type="button" class="home-kpi-card" onclick="vaiABandiConFiltro('alta')">
+        <span class="kpi-valore verde" id="homeNumAlta">0</span>
+        <span class="kpi-label">Alta pertinenza (70+)</span>
+        <span class="kpi-hint">Ordina per punteggio →</span>
+      </button>
+      <button type="button" class="home-kpi-card" onclick="vaiABandiConFiltro('idonei')">
+        <span class="kpi-valore" id="homeNumIdonei">0</span>
+        <span class="kpi-label">Bandi idonei</span>
+        <span class="kpi-hint">Filtra per stato Idoneo →</span>
+      </button>
+      <button type="button" class="home-kpi-card" onclick="vaiABandiConFiltro('scadenza')">
+        <span class="kpi-valore rosso" id="homeNumScadenza">0</span>
+        <span class="kpi-label">In scadenza (entro 14 gg)</span>
+        <span class="kpi-hint">Ordina per urgenza →</span>
+      </button>
+    </div>
+
+    <!-- Bandi più caldi e urgenti + sintesi formula punteggio -->
+    <div class="home-op-grid">
+      <div class="home-card">
+        <h3>Bandi più caldi e urgenti</h3>
+        <p class="home-card-desc">Le opportunità attive più rilevanti per pertinenza e scadenza ravvicinata. Clicca su un bando per aprire subito la scheda.</p>
+        <div id="listaBandiCaldi" class="bandi-caldi-lista"></div>
+      </div>
+
+      <div class="home-card">
+        <h3>Come funziona il punteggio (0–100)</h3>
+        <p class="home-card-desc">Ogni bando viene valutato in automatico combinando tre fattori chiave per JESAP:</p>
+        <div class="formula-lista">
+          <div class="formula-voce">
+            <span><strong>Area tematica</strong> — affinità con i servizi JESAP</span>
+            <span class="formula-punti">+60 / +30 / 0</span>
+          </div>
+          <div class="formula-voce">
+            <span><strong>Concetti chiave</strong> — parole trovate (+10 cad.)</span>
+            <span class="formula-punti">max +40</span>
+          </div>
+          <div class="formula-voce">
+            <span><strong>Scadenza</strong> — urgenza sotto 14 giorni (scaduto = 0)</span>
+            <span class="formula-punti penalita">−20</span>
+          </div>
+        </div>
+        <div class="formula-legenda">
+          <span><span class="formula-pill alto">70+</span> Alta pertinenza</span>
+          <span><span class="formula-pill medio">40–69</span> Media</span>
+          <span><span class="formula-pill basso">&lt;40</span> Bassa</span>
+        </div>
+        <div class="home-card-azioni">
+          <button type="button" class="btn-home-link primario" onclick="vaiARadar()">Apri Vista Radar</button>
+          <button type="button" class="btn-home-link" onclick="cambiaSezione('bandi')">Elenco Bandi →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vista Elenco Bandi: contiene riepilogo, filtri, tabella, vista radar e impostazioni -->
+  <section id="vistaBandi" style="display: none;">
 
   <!-- Riepilogo: quattro numeri chiave, aggiornati da JavaScript -->
   <div class="riepilogo">
@@ -321,6 +820,8 @@
     <button onclick="salvaCostoOrario()">Salva e ricalcola</button>
   </details>
 
+  </section>
+
   </div>
 
   <!-- Finestra di scelta quando si carica un CSV e ci sono già bandi nel tool -->
@@ -347,8 +848,15 @@
       <h3 id="titoloModulo">Nuovo bando</h3>
       <button class="chiudi" title="Chiudi" onclick="chiudiModulo()">✕</button>
     </div>
-    <div class="corpo">
-      <label>Titolo *</label>
+    <div class="modulo-layout">
+      <div class="corpo modulo-col-form">
+        <div id="areaImportaPdf" class="pdf-import-bar">
+          <p><b>Carica PDF per consultazione</b> — apri il testo del bando qui accanto per compilare i campi manualmente in sicurezza.</p>
+          <button type="button" class="btn-pdf-modulo" id="btnImportaPdfModulo" onclick="avviaSceltaPDF()">📄 Importa da PDF</button>
+        </div>
+        <div id="statoPdfModulo" class="pdf-stato" role="status" aria-live="polite"></div>
+
+        <label>Titolo *</label>
       <input type="text" id="campoTitolo">
 
       <label>Ente erogatore</label>
@@ -390,15 +898,139 @@
       <label>Descrizione breve</label>
       <textarea id="campoDescrizione" rows="2"></textarea>
 
-      <div class="pulsanti">
-        <button class="annulla" onclick="chiudiModulo()">Annulla</button>
-        <button class="conferma" id="pulsanteModulo" onclick="salvaDalModulo()">Aggiungi bando</button>
+        <div class="pulsanti">
+          <button class="annulla" onclick="chiudiModulo()">Annulla</button>
+          <button class="conferma" id="pulsanteModulo" onclick="salvaDalModulo()">Aggiungi bando</button>
+        </div>
+      </div>
+
+      <aside id="pannelloPdfModulo" class="modulo-col-pdf" aria-label="Testo del PDF caricato">
+        <div class="pdf-pannello-testata">
+          <div>
+            <h4>Testo del PDF caricato</h4>
+            <div id="metaPdfModulo" class="pdf-meta"></div>
+          </div>
+          <button type="button" class="btn-chiudi-pdf" onclick="chiudiPannelloPdf()">Chiudi pannello PDF</button>
+        </div>
+
+        <div class="pdf-toolbar">
+          <div class="pdf-cerca-riga">
+            <input type="text" id="cercaNelPdf" placeholder="Cerca nel PDF..." oninput="aggiornaRicercaPdf()">
+            <button type="button" class="pdf-nav-btn" title="Occorrenza precedente" onclick="spostaOccorrenzaPdf(-1)">‹</button>
+            <button type="button" class="pdf-nav-btn" title="Occorrenza successiva" onclick="spostaOccorrenzaPdf(1)">›</button>
+            <span id="conteggioCercaPdf" class="pdf-conteggio"></span>
+          </div>
+          <div class="pdf-preset-riga">
+            <button type="button" class="btn-pdf-preset" id="presetScadenza" onclick="cercaPresetPdf('scadenza')">Scadenza / Domande</button>
+            <button type="button" class="btn-pdf-preset" id="presetBudget" onclick="cercaPresetPdf('budget')">Budget / €</button>
+            <button type="button" class="btn-pdf-preset" onclick="cercaPresetPdf('tutto')">Mostra tutto</button>
+          </div>
+        </div>
+
+        <div id="testoPdfVisore" class="pdf-visore"></div>
+      </aside>
+    </div>
+  </dialog>
+
+  <!-- Finestra di dettaglio del singolo bando -->
+  <dialog class="modulo dettaglio-bando" id="finestraDettaglio" aria-labelledby="detTitolo">
+    <div class="dettaglio-box">
+      <div class="testata dettaglio-testata">
+        <div class="det-testata-sx">
+          <div class="det-meta-top">
+            <span class="det-id-badge" id="detId"></span>
+            <span class="det-stato-badge" id="detStatoBadge"></span>
+            <span class="det-urgenza-badge" id="detUrgenzaBadge" style="display: none;"></span>
+          </div>
+          <h3 id="detTitolo"></h3>
+        </div>
+        <div class="det-testata-dx">
+          <span class="punteggio det-punteggio-pill" id="detPunteggio"></span>
+          <button type="button" class="chiudi" title="Chiudi" onclick="chiudiDettaglioBando()">✕</button>
+        </div>
+      </div>
+
+      <div class="dettaglio-corpo">
+        <div class="det-griglia">
+          <div class="det-campo">
+            <span class="det-campo-label">Ente erogatore</span>
+            <span class="det-campo-valore" id="detEnte"></span>
+          </div>
+          <div class="det-campo">
+            <span class="det-campo-label">Area tematica</span>
+            <span class="det-campo-valore" id="detArea"></span>
+          </div>
+          <div class="det-campo">
+            <span class="det-campo-label">Scadenza</span>
+            <span class="det-campo-valore" id="detScadenza"></span>
+          </div>
+          <div class="det-campo">
+            <span class="det-campo-label">Budget massimo</span>
+            <span class="det-campo-valore" id="detBudget"></span>
+          </div>
+          <div class="det-campo span2">
+            <span class="det-campo-label">Valore atteso</span>
+            <span class="det-campo-valore" id="detValore"></span>
+          </div>
+        </div>
+
+        <div class="det-sezione">
+          <h4>Descrizione</h4>
+          <p class="det-descrizione" id="detDescrizione"></p>
+        </div>
+
+        <div class="det-sezione">
+          <h4>Parole chiave e concetti rilevati</h4>
+          <div class="det-tags-gruppi">
+            <div>
+              <span class="det-campo-label">Parole chiave</span>
+              <div class="det-tag-lista" id="detParole"></div>
+            </div>
+            <div>
+              <span class="det-campo-label">Concetti trovati</span>
+              <div class="det-tag-lista" id="detConcetti"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="det-sezione det-calcolo-box">
+          <h4>
+            <span>Calcolo del punteggio</span>
+            <span id="detPunteggioTotale"></span>
+          </h4>
+          <ul class="det-calcolo-lista" id="detCalcoloLista"></ul>
+        </div>
+
+        <div class="det-azioni-rapide">
+          <h4>Azioni rapide</h4>
+          <div class="det-azioni-grid">
+            <label>Stato
+              <select id="detCampoStato">
+                <option>Nuovo</option>
+                <option>In analisi</option>
+                <option>Idoneo</option>
+                <option>Scartato</option>
+              </select>
+            </label>
+            <label>Nota del team
+              <textarea id="detCampoNota" rows="3" placeholder="Aggiungi una nota per questo bando..."></textarea>
+            </label>
+          </div>
+          <span class="det-sync-hint">Stato e note vengono salvati automaticamente e sincronizzati in tempo reale con il team.</span>
+        </div>
+      </div>
+
+      <div class="dettaglio-footer">
+        <button type="button" class="conferma" onclick="modificaDaDettaglio()">✎ Modifica bando</button>
+        <button type="button" class="annulla" onclick="chiudiDettaglioBando()">Chiudi</button>
       </div>
     </div>
   </dialog>
 
   <!-- Libreria ufficiale di Supabase: permette alla pagina di parlare con il database online -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <!-- PDF.js (cdnjs): legge il testo dei bandi in formato PDF direttamente nel browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <!-- ===== JAVASCRIPT: il CERVELLO della pagina (cosa succede) ===== -->
   <script>
@@ -648,6 +1280,8 @@
       document.getElementById("campoArea").selectedIndex = 0;
       document.getElementById("titoloModulo").textContent = "Nuovo bando";
       document.getElementById("pulsanteModulo").textContent = "Aggiungi bando";
+      document.getElementById("areaImportaPdf").style.display = "flex";
+      resettaStatoPdfModulo();
       mostraFinestra();
     }
 
@@ -672,6 +1306,8 @@
       });
       document.getElementById("titoloModulo").textContent = "Modifica bando " + bando.ID;
       document.getElementById("pulsanteModulo").textContent = "Salva modifiche";
+      document.getElementById("areaImportaPdf").style.display = "none";
+      resettaStatoPdfModulo();
       mostraFinestra();
     }
 
@@ -889,9 +1525,10 @@
       entra(data.user);
     }
 
-    // Dopo l'accesso: mostra l'app, scarica i dati e si mette in ascolto delle modifiche
+    // Dopo l'accesso: mostra l'app (partendo dalla Home), scarica i dati e si mette in ascolto delle modifiche
     async function entra(utente) {
       document.body.classList.add("connesso");
+      cambiaSezione("home");
       document.getElementById("emailUtente").textContent = utente.email;
       await recuperaConcetti();
       await recuperaCostoOrario();
@@ -960,6 +1597,7 @@
 
     // Apre la guida in fondo alla pagina e ci porta lì
     function apriGuida() {
+      cambiaSezione("bandi");
       const guida = document.getElementById("guidaCSV");
       guida.open = true;
       guida.scrollIntoView({ behavior: "smooth" });
@@ -1323,22 +1961,8 @@
         // Colonne normali, solo da leggere
         colonne.forEach(function (c) {
           if (c === "Titolo") {
-            // Il titolo si può cliccare: si apre un riquadro con i dettagli del bando
-            const aperto = dettagliAperti.has(bando.ID) ? " open" : "";
-            html += '<td><details class="dettagli"' + aperto +
-                    ' ontoggle="ricordaDettaglio(this.closest(\'tr\').dataset.id, this.open)">' +
-                    "<summary>" + proteggi(bando.Titolo) + "</summary>" +
-                    "<p><b>Descrizione:</b> " + (proteggi(bando.Descrizione_Breve) || "—") + "</p>" +
-                    "<p><b>Parole chiave:</b> " + (proteggi(bando.Parole_Chiave) || "—") + "</p>" +
-                    "<p><b>Concetti trovati:</b> " + (proteggi(p.concettiTrovati.join(", ")) || "nessuno") + "</p>" +
-                    "<p><b>Calcolo del punteggio (" + p.punti + "/100):</b></p><ul>" +
-                    p.spiegazione.split("\n").map(function (riga) { return "<li>" + proteggi(riga) + "</li>"; }).join("") +
-                    "</ul>" +
-                    "<p><b>Valore atteso:</b></p>" +
-                    (v.calcolabile
-                      ? "<ul>" + v.spiegazione.split("\n").map(function (riga) { return "<li>" + proteggi(riga) + "</li>"; }).join("") + "</ul>"
-                      : "<p>" + proteggi(v.motivo) + ". Usa la matita ✎ per inserire ore e probabilità.</p>") +
-                    "</details></td>";
+            // Il titolo (e l'area informativa della riga) apre la modale dedicata al bando
+            html += '<td><button type="button" class="titolo-bando">' + proteggi(bando.Titolo) + "</button></td>";
           } else {
             html += "<td>" + proteggi(bando[c]) + "</td>";
           }
@@ -1355,7 +1979,7 @@
 
         // Colonna Stato: un bollino "SCADUTO" automatico (se la data è passata)
         // e sotto il menu a tendina con i quattro stati di lavoro, che resta modificabile
-        html += "<td>" + (scaduto ? '<span class="bollino-scaduto">SCADUTO</span>' : "") +
+        html += '<td class="cella-controllo">' + (scaduto ? '<span class="bollino-scaduto">SCADUTO</span>' : "") +
                 '<select onchange="cambiaStato(this.closest(\'tr\').dataset.id, this.value)">';
         STATI.forEach(function (s) {
           const scelto = (s === bando.Stato) ? " selected" : "";
@@ -1364,7 +1988,7 @@
         html += "</select></td>";
 
         // Colonna Note: una casella di testo libero
-        html += '<td><input type="text" class="nota" placeholder="Aggiungi una nota..." value="' +
+        html += '<td class="cella-controllo"><input type="text" class="nota" placeholder="Aggiungi una nota..." value="' +
                 proteggi(bando.Note) + '" oninput="cambiaNota(this.closest(\'tr\').dataset.id, this.value)"></td>';
         // (oninput = reagisce a ogni lettera scritta: la nota si salva appena smetti di scrivere)
 
@@ -1414,6 +2038,7 @@
         contenitoreRadar.style.display = "none";
       }
       aggiornaRiepilogo();
+      aggiornaDettaglioAperto();
     }
 
     // ===== VISTA RADAR =====
@@ -1535,58 +2160,61 @@
 
       let svg = '<svg class="radar" viewBox="0 0 ' + LARGHEZZA + " " + ALTEZZA + '">' +
         "<defs>" +
-        '<radialGradient id="sfondoRadar"><stop offset="0%" stop-color="#1d4f7a"/><stop offset="100%" stop-color="#0b1f3a"/></radialGradient>' +
+        '<radialGradient id="sfondoRadar"><stop offset="0%" stop-color="#47395c"/><stop offset="100%" stop-color="#2b2e33"/></radialGradient>' +
         '<linearGradient id="sciaRadar" gradientUnits="userSpaceOnUse" x1="' + f(cx - R * 0.8) + '" y1="0" x2="' + cx + '" y2="0">' +
-        '<stop offset="0%" stop-color="#4be37a" stop-opacity="0"/><stop offset="100%" stop-color="#4be37a" stop-opacity="0.35"/></linearGradient>' +
+        '<stop offset="0%" stop-color="#983c8e" stop-opacity="0"/><stop offset="100%" stop-color="#983c8e" stop-opacity="0.45"/></linearGradient>' +
         "</defs>";
 
       // 2) Sfondo e spicchi (uno sì e uno no leggermente più chiaro)
-      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="url(#sfondoRadar)" stroke="#4be37a" stroke-opacity="0.5"/>';
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="url(#sfondoRadar)" stroke="#7a5ea8" stroke-opacity="0.7"/>';
       SPICCHI_RADAR.forEach(function (sp, i) {
         const [x0, y0] = punto(R, i * ampiezza), [x1, y1] = punto(R, (i + 1) * ampiezza);
         if (i % 2 === 0) {
           svg += '<path d="M' + cx + " " + cy + " L" + f(x0) + " " + f(y0) + " A" + R + " " + R + " 0 0 1 " + f(x1) + " " + f(y1) +
-                 ' Z" fill="white" fill-opacity="0.035"/>';
+                 ' Z" fill="white" fill-opacity="0.04"/>';
         }
-        svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + f(x0) + '" y2="' + f(y0) + '" stroke="#4be37a" stroke-opacity="0.18"/>';
+        svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + f(x0) + '" y2="' + f(y0) + '" stroke="#7a5ea8" stroke-opacity="0.32"/>';
 
         // Nome dello spicchio, fuori dal cerchio, con il numero di bandi
         const meta = (i + 0.5) * ampiezza;
         const [tx, ty] = punto(R + 26, meta);
         const ancora = Math.sin(meta) > 0.25 ? "start" : (Math.sin(meta) < -0.25 ? "end" : "middle");
         svg += '<text x="' + f(tx) + '" y="' + f(ty + 5) + '" text-anchor="' + ancora + '" font-size="15" fill="' +
-               (conteggio[i] > 0 ? "#e6eef8" : "#6f86a3") + '">' + proteggi(sp.nome) +
+               (conteggio[i] > 0 ? "#ffffff" : "rgba(239,239,239,0.5)") + '">' + proteggi(sp.nome) +
                ' <tspan font-weight="bold">(' + conteggio[i] + ")</tspan></text>";
       });
 
       // 3) Cerchi dei giorni (quello dei 14 giorni è rosso: sotto scatta la penalità del punteggio)
       ANELLI_RADAR.forEach(function (g) {
         const r = raggio(g), urgente = (g === GIORNI_PREAVVISO);
-        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + f(r) + '" fill="none" stroke="' + (urgente ? "#ff6b6b" : "#4be37a") +
-               '" stroke-opacity="' + (urgente ? 0.7 : 0.3) + '" stroke-dasharray="' + (urgente ? "5 4" : "none") + '"/>';
-        svg += '<text x="' + (cx + 5) + '" y="' + f(cy - r - 4) + '" font-size="12" fill="' + (urgente ? "#ff9a9a" : "#8fd9a8") + '">' +
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + f(r) + '" fill="none" stroke="' + (urgente ? "#ff6b6b" : "#7a5ea8") +
+               '" stroke-opacity="' + (urgente ? 0.75 : 0.45) + '" stroke-dasharray="' + (urgente ? "5 4" : "none") + '"/>';
+        svg += '<text x="' + (cx + 5) + '" y="' + f(cy - r - 4) + '" font-size="12" fill="' + (urgente ? "#ff9a9a" : "#d8c9ef") + '">' +
                (g === GIORNI_RADAR ? g + "+ gg" : g + " gg") + "</text>";
       });
 
-      // 4) Lancetta che gira (con la sua "scia" verde)
+      // 4) Lancetta che gira (con la sua "scia" viola) - rispetta prefers-reduced-motion
+      const riduciMoto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const [ax, ay] = punto(R, -0.8);
       svg += '<g><path d="M' + cx + " " + cy + " L" + f(ax) + " " + f(ay) + " A" + R + " " + R + " 0 0 1 " + cx + " " + (cy - R) +
              ' Z" fill="url(#sciaRadar)"/>' +
-             '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R) + '" stroke="#4be37a" stroke-width="2" stroke-opacity="0.8"/>' +
-             '<animateTransform attributeName="transform" type="rotate" from="0 ' + cx + " " + cy + '" to="360 ' + cx + " " + cy +
-             '" dur="6s" repeatCount="indefinite"/></g>';
+             '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R) + '" stroke="#c97bc0" stroke-width="2" stroke-opacity="0.9"/>' +
+             (riduciMoto ? "" : '<animateTransform attributeName="transform" type="rotate" from="0 ' + cx + " " + cy + '" to="360 ' + cx + " " + cy +
+             '" dur="6s" repeatCount="indefinite"/>') + "</g>";
 
       // 5) Centro = oggi
-      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="#4be37a"/>' +
-             '<text x="' + cx + '" y="' + (cy + 20) + '" text-anchor="middle" font-size="12" fill="#8fd9a8">oggi</text>';
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="#983c8e" stroke="#ffffff" stroke-width="1"/>' +
+             '<text x="' + cx + '" y="' + (cy + 20) + '" text-anchor="middle" font-size="12" fill="#d8c9ef">oggi</text>';
 
       // 6) I pallini dei bandi (quelli che scadono entro 14 giorni hanno un alone rosso che pulsa)
       pallini.forEach(function (p) {
         svg += '<g class="punto" data-id="' + proteggi(p.id) + '">';
         if (p.urgente) {
           svg += '<circle cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="' + f(p.dimensione) + '" fill="none" stroke="#ff6b6b" stroke-width="2">' +
-                 '<animate attributeName="r" from="' + f(p.dimensione) + '" to="' + f(p.dimensione + 14) + '" dur="1.6s" repeatCount="indefinite"/>' +
-                 '<animate attributeName="opacity" from="0.9" to="0" dur="1.6s" repeatCount="indefinite"/></circle>';
+                 (riduciMoto ? "" :
+                   '<animate attributeName="r" from="' + f(p.dimensione) + '" to="' + f(p.dimensione + 14) + '" dur="1.6s" repeatCount="indefinite"/>' +
+                   '<animate attributeName="opacity" from="0.9" to="0" dur="1.6s" repeatCount="indefinite"/>') +
+                 "</circle>";
         }
         svg += '<circle class="pallino" cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="' + f(p.dimensione) + '" fill="' +
                COLORI_RADAR[p.livello] + '" fill-opacity="0.9"/></g>';
@@ -1641,15 +2269,186 @@
       tooltip.style.top  = y + "px";
     }
 
-    // Clic su un pallino: torna alla tabella con quel bando aperto ed evidenziato
+    // Clic su un pallino: torna alla tabella con quel bando evidenziato e apre la modale di dettaglio
     function apriDalRadar(id) {
-      dettagliAperti.add(id);
       cambiaVista("tabella");
       const riga = Array.from(document.querySelectorAll("#contenitoreTabella tr"))
                         .find(function (r) { return r.dataset.id === id; });
       if (riga) {
         riga.scrollIntoView({ behavior: "smooth", block: "center" });
         riga.classList.add("evidenziata");
+      }
+      apriDettaglioBando(id);
+    }
+
+    // ===== MODALE DETTAGLIO BANDO =====
+    let idDettaglioAperto = null;
+
+    function apriDettaglioBando(id) {
+      const bando = trovaBando(id);
+      if (!bando) return;
+      idDettaglioAperto = id;
+      popolaDettaglioBando(bando, false);
+      const dialogo = document.getElementById("finestraDettaglio");
+      if (dialogo && !dialogo.open) dialogo.showModal();
+    }
+
+    function chiudiDettaglioBando() {
+      const dialogo = document.getElementById("finestraDettaglio");
+      if (dialogo && dialogo.open) dialogo.close();
+      idDettaglioAperto = null;
+    }
+
+    function modificaDaDettaglio() {
+      const id = idDettaglioAperto;
+      chiudiDettaglioBando();
+      if (id) apriModifica(id);
+    }
+
+    function popolaDettaglioBando(bando, mantieniInput) {
+      const p = calcolaPunteggio(bando);
+      const v = calcolaValore(bando);
+      const giorni = giorniAllaScadenza(bando.Scadenza);
+      const scaduto = !isNaN(giorni) && giorni < 0;
+      const imminente = !isNaN(giorni) && giorni >= 0 && giorni < GIORNI_PREAVVISO;
+
+      document.getElementById("detId").textContent = bando.ID || "—";
+      document.getElementById("detTitolo").textContent = bando.Titolo || "Bando senza titolo";
+
+      const badgeStato = document.getElementById("detStatoBadge");
+      const stato = bando.Stato || "Nuovo";
+      badgeStato.textContent = stato;
+      badgeStato.className = "det-stato-badge stato-" + stato.toLowerCase().replace(/ /g, "-");
+
+      const badgeUrgenza = document.getElementById("detUrgenzaBadge");
+      if (scaduto) {
+        badgeUrgenza.style.display = "inline-block";
+        badgeUrgenza.className = "det-urgenza-badge scaduto";
+        badgeUrgenza.textContent = "SCADUTO";
+      } else if (imminente) {
+        badgeUrgenza.style.display = "inline-block";
+        badgeUrgenza.className = "det-urgenza-badge imminente";
+        badgeUrgenza.textContent = giorni === 0 ? "Scade oggi" : ("In scadenza (" + giorni + " gg)");
+      } else {
+        badgeUrgenza.style.display = "none";
+      }
+
+      const livello = p.punti >= 70 ? "alto" : (p.punti >= 40 ? "medio" : "basso");
+      const badgePunti = document.getElementById("detPunteggio");
+      badgePunti.textContent = p.punti + "/100";
+      badgePunti.className = "punteggio det-punteggio-pill " + livello;
+
+      document.getElementById("detEnte").textContent = bando.Ente_Erogatore || "Non indicato";
+      document.getElementById("detArea").textContent = bando.Area_Tematica || "Non indicata";
+
+      const elScadenza = document.getElementById("detScadenza");
+      if (!bando.Scadenza) {
+        elScadenza.textContent = "Non indicata";
+        elScadenza.className = "det-campo-valore";
+      } else if (scaduto) {
+        elScadenza.textContent = bando.Scadenza + " (scaduto da " + Math.abs(giorni) + " giorni)";
+        elScadenza.className = "det-campo-valore rosso";
+      } else if (!isNaN(giorni)) {
+        elScadenza.textContent = bando.Scadenza + (giorni === 0 ? " (scade oggi)" : " (mancano " + giorni + " giorni)");
+        elScadenza.className = "det-campo-valore" + (imminente ? " rosso" : "");
+      } else {
+        elScadenza.textContent = bando.Scadenza;
+        elScadenza.className = "det-campo-valore";
+      }
+
+      document.getElementById("detBudget").textContent =
+        bando.Budget_Max_EUR !== "" ? euro(Number(bando.Budget_Max_EUR)) : "Non indicato";
+
+      const elValore = document.getElementById("detValore");
+      if (v.calcolabile) {
+        elValore.textContent = euro(v.valore) + (v.perOra !== null ? " (" + euro(v.perOra) + "/ora)" : "");
+        elValore.className = "det-campo-valore " + (v.valore >= 0 ? "verde" : "rosso");
+      } else {
+        elValore.textContent = v.motivo + " (usa Modifica bando per completare)";
+        elValore.className = "det-campo-valore";
+      }
+
+      document.getElementById("detDescrizione").textContent =
+        bando.Descrizione_Breve || "Nessuna descrizione inserita per questo bando.";
+
+      const elParole = document.getElementById("detParole");
+      const parole = String(bando.Parole_Chiave || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      elParole.innerHTML = parole.length > 0
+        ? parole.map(function (parola) { return '<span class="det-tag">' + proteggi(parola) + "</span>"; }).join("")
+        : '<span class="det-vuoto-testo">Nessuna parola chiave indicata</span>';
+
+      const elConcetti = document.getElementById("detConcetti");
+      elConcetti.innerHTML = p.concettiTrovati.length > 0
+        ? p.concettiTrovati.map(function (c) { return '<span class="det-tag concetto">' + proteggi(c) + "</span>"; }).join("")
+        : '<span class="det-vuoto-testo">Nessun concetto chiave rilevato</span>';
+
+      document.getElementById("detPunteggioTotale").textContent = p.punti + " / 100";
+      document.getElementById("detCalcoloLista").innerHTML = p.spiegazione.split("\n").map(function (riga) {
+        return "<li>" + proteggi(riga) + "</li>";
+      }).join("");
+
+      const selectStato = document.getElementById("detCampoStato");
+      if (!mantieniInput || document.activeElement !== selectStato) {
+        selectStato.value = stato;
+      }
+
+      const textareaNota = document.getElementById("detCampoNota");
+      if (!mantieniInput || (document.activeElement !== textareaNota && !(bando.ID in noteInSospeso))) {
+        textareaNota.value = bando.Note || "";
+      }
+    }
+
+    function aggiornaDettaglioAperto() {
+      if (!idDettaglioAperto) return;
+      const dialogo = document.getElementById("finestraDettaglio");
+      if (!dialogo || !dialogo.open) return;
+      const bando = trovaBando(idDettaglioAperto);
+      if (!bando) {
+        chiudiDettaglioBando();
+        return;
+      }
+      popolaDettaglioBando(bando, true);
+    }
+
+    function inizializzaModaleDettaglio() {
+      const contenitore = document.getElementById("contenitoreTabella");
+      if (contenitore) {
+        contenitore.addEventListener("click", function (evento) {
+          if (evento.target.closest("select, input, textarea, .cella-controllo, .azioni-riga, .modifica, .elimina, a")) return;
+          if (window.getSelection && window.getSelection().toString().trim() !== "") return;
+          const riga = evento.target.closest("tr[data-id]");
+          if (riga) apriDettaglioBando(riga.dataset.id);
+        });
+      }
+
+      const dialogo = document.getElementById("finestraDettaglio");
+      if (dialogo) {
+        dialogo.addEventListener("click", function (evento) {
+          if (evento.target === dialogo) chiudiDettaglioBando();
+        });
+        dialogo.addEventListener("close", function () {
+          idDettaglioAperto = null;
+        });
+      }
+
+      const selectStato = document.getElementById("detCampoStato");
+      if (selectStato) {
+        selectStato.addEventListener("change", function () {
+          if (idDettaglioAperto) cambiaStato(idDettaglioAperto, this.value);
+        });
+      }
+
+      const textareaNota = document.getElementById("detCampoNota");
+      if (textareaNota) {
+        textareaNota.addEventListener("input", function () {
+          if (!idDettaglioAperto) return;
+          const valore = this.value;
+          cambiaNota(idDettaglioAperto, valore);
+          const riga = Array.from(document.querySelectorAll("#contenitoreTabella tr"))
+                            .find(function (r) { return r.dataset.id === idDettaglioAperto; });
+          const casellaRiga = riga && riga.querySelector(".nota");
+          if (casellaRiga && document.activeElement !== casellaRiga) casellaRiga.value = valore;
+        });
       }
     }
 
@@ -1681,12 +2480,444 @@
       document.getElementById("numAlta").textContent     = alta;
       document.getElementById("numIdonei").textContent   = idonei;
       document.getElementById("numScadenza").textContent = inScadenza;
+
+      // Aggiorna anche i contatori dinamici della schermata Home
+      const aggiornaTesto = function (id, valore) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = valore;
+      };
+      aggiornaTesto("homeNumTotali", bandi.length);
+      aggiornaTesto("homeNumAlta", alta);
+      aggiornaTesto("homeNumIdonei", idonei);
+      aggiornaTesto("homeNumScadenza", inScadenza);
+      aggiornaTesto("homeRadarCount", bandi.length);
+      aggiornaBandiCaldiHome();
+    }
+
+    // Seleziona automaticamente i bandi attivi più caldi e urgenti da mostrare in Home
+    function aggiornaBandiCaldiHome() {
+      const contenitore = document.getElementById("listaBandiCaldi");
+      if (!contenitore) return;
+
+      if (bandi.length === 0) {
+        contenitore.innerHTML =
+          '<div class="bandi-caldi-vuoto">Nessun bando ancora presente in elenco. Usa <b>+ Nuovo bando</b>, <b>Carica PDF</b> o <b>Carica CSV</b> nella barra in alto per iniziare.</div>';
+        return;
+      }
+
+      const candidati = bandi.map(function (b) {
+        const giorni = giorniAllaScadenza(b.Scadenza);
+        const punti = calcolaPunteggio(b).punti;
+        return { bando: b, giorni: giorni, punti: punti };
+      }).filter(function (item) {
+        return item.bando.Stato !== "Scartato" && (isNaN(item.giorni) || item.giorni >= 0);
+      });
+
+      if (candidati.length === 0) {
+        contenitore.innerHTML =
+          '<div class="bandi-caldi-vuoto">Al momento non ci sono bandi attivi o in scadenza da evidenziare. Apri <b>Elenco Bandi</b> per consultare lo storico.</div>';
+        return;
+      }
+
+      candidati.forEach(function (item) {
+        let priorita = item.punti;
+        if (item.punti >= 70) priorita += 15;
+        if (item.bando.Stato === "Idoneo" || item.bando.Stato === "In analisi") priorita += 10;
+        if (!isNaN(item.giorni)) {
+          if (item.giorni < GIORNI_PREAVVISO) priorita += 65;   // compensa la penalità -20 e dà priorità all'urgenza
+          else if (item.giorni <= 30) priorita += 25;
+          else if (item.giorni <= 60) priorita += 10;
+        }
+        item.priorita = priorita;
+      });
+
+      candidati.sort(function (a, b) {
+        if (b.priorita !== a.priorita) return b.priorita - a.priorita;
+        const ga = isNaN(a.giorni) ? 9999 : a.giorni;
+        const gb = isNaN(b.giorni) ? 9999 : b.giorni;
+        if (ga !== gb) return ga - gb;
+        return b.punti - a.punti;
+      });
+
+      const selezionati = candidati.slice(0, 4);
+      contenitore.innerHTML = selezionati.map(function (item) {
+        const b = item.bando;
+        const p = item.punti;
+        const g = item.giorni;
+        const livello = p >= 70 ? "alto" : (p >= 40 ? "medio" : "basso");
+
+        let testoScadenza = b.Scadenza ? ("Scade: " + b.Scadenza) : "Scadenza non indicata";
+        let classeScadenza = "caldo-pill";
+        if (!isNaN(g)) {
+          if (g === 0) {
+            testoScadenza = "Scade oggi · " + b.Scadenza;
+            classeScadenza = "caldo-pill urgente";
+          } else if (g < GIORNI_PREAVVISO) {
+            testoScadenza = "Tra " + g + " gg · " + b.Scadenza;
+            classeScadenza = "caldo-pill urgente";
+          } else if (g <= 30) {
+            testoScadenza = "Tra " + g + " gg · " + b.Scadenza;
+            classeScadenza = "caldo-pill vicina";
+          } else {
+            testoScadenza = "Tra " + g + " gg · " + b.Scadenza;
+          }
+        }
+
+        const budgetHtml = b.Budget_Max_EUR !== ""
+          ? '<span class="caldo-pill">' + proteggi(euro(Number(b.Budget_Max_EUR))) + "</span>"
+          : "";
+        const enteHtml = b.Ente_Erogatore
+          ? '<div class="bando-caldo-ente">' + proteggi(b.Ente_Erogatore) + "</div>"
+          : "";
+
+        return '<button type="button" class="bando-caldo-item" data-id="' + proteggi(b.ID) + '" onclick="apriDettaglioBando(this.dataset.id)">' +
+               '<div class="bando-caldo-top">' +
+               '<div><div class="bando-caldo-titolo">' + proteggi(b.Titolo) + "</div>" + enteHtml + "</div>" +
+               '<span class="punteggio ' + livello + '">' + p + "/100</span>" +
+               "</div>" +
+               '<div class="bando-caldo-meta">' +
+               '<span class="' + classeScadenza + '">' + proteggi(testoScadenza) + "</span>" +
+               budgetHtml +
+               '<span class="bando-caldo-azione">Dettagli →</span>' +
+               "</div></button>";
+      }).join("");
+    }
+
+    // ===== NAVIGAZIONE PRINCIPALE (HOME <-> ELENCO BANDI) =====
+    let sezioneAttuale = "home";
+
+    function cambiaSezione(sezione) {
+      sezioneAttuale = (sezione === "bandi") ? "bandi" : "home";
+      const inHome = (sezioneAttuale === "home");
+
+      const vistaHome  = document.getElementById("vistaHome");
+      const vistaBandi = document.getElementById("vistaBandi");
+      const navHome    = document.getElementById("navHome");
+      const navBandi   = document.getElementById("navBandi");
+
+      if (vistaHome)  vistaHome.style.display  = inHome ? "" : "none";
+      if (vistaBandi) vistaBandi.style.display = inHome ? "none" : "";
+
+      if (navHome) {
+        navHome.classList.toggle("attivo", inHome);
+        if (inHome) navHome.setAttribute("aria-current", "page");
+        else navHome.removeAttribute("aria-current");
+      }
+      if (navBandi) {
+        navBandi.classList.toggle("attivo", !inHome);
+        if (!inHome) navBandi.setAttribute("aria-current", "page");
+        else navBandi.removeAttribute("aria-current");
+      }
+
+      const tooltip = document.getElementById("tooltipRadar");
+      if (tooltip) tooltip.style.display = "none";
+
+      if (!inHome && vistaAttuale === "radar") mostraTabella();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Scorciatoie dalla Home
+    function vaiANuovoBando() {
+      cambiaSezione("bandi");
+      apriModulo();
+    }
+
+    function vaiACaricaCSV() {
+      cambiaSezione("bandi");
+      document.getElementById("sceltaFile").click();
+    }
+
+    function vaiACaricaPDF() {
+      cambiaSezione("bandi");
+      avviaSceltaPDF();
+    }
+
+    // ===== LETTORE PDF AFFIANCATO PER COMPILAZIONE MANUALE ASSISTITA (PDF.js) =====
+    const PDFJS_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const MAX_PAGINE_PDF = 15;
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+    }
+
+    let testoPdfCorrente = "";
+    let presetPdfAttivo = "";
+    let indiceOccorrenzaPdf = -1;
+
+    const PRESET_RICERCA_PDF = {
+      scadenza: /(scadenza|termin[ei]|domand[ae]|presentazione|invio|trasmissione|chiusura|entro\s+(?:il|le)|fino\s+al(?:le)?|sportello|esclusione)/gi,
+      budget: /(€|\beuro\b|\beur\b|budget|dotazione|contributo|voucher|agevolazione|importo|plafond|stanziamento|risorse|massimale|milion[ei]|mila)/gi
+    };
+
+    function avviaSceltaPDF() {
+      const input = document.getElementById("sceltaPDF");
+      if (input) input.click();
+    }
+
+    function chiudiPannelloPdf() {
+      const dialogo = document.getElementById("finestraModulo");
+      if (dialogo) dialogo.classList.remove("con-pdf");
+    }
+
+    function resettaStatoPdfModulo() {
+      chiudiPannelloPdf();
+      testoPdfCorrente = "";
+      presetPdfAttivo = "";
+      indiceOccorrenzaPdf = -1;
+
+      const stato = document.getElementById("statoPdfModulo");
+      if (stato) {
+        stato.className = "pdf-stato";
+        stato.textContent = "";
+      }
+      const meta = document.getElementById("metaPdfModulo");
+      if (meta) meta.textContent = "";
+      const cerca = document.getElementById("cercaNelPdf");
+      if (cerca) cerca.value = "";
+      const conteggio = document.getElementById("conteggioCercaPdf");
+      if (conteggio) conteggio.textContent = "";
+      const visore = document.getElementById("testoPdfVisore");
+      if (visore) visore.textContent = "";
+      aggiornaPulsantiPresetPdf();
+    }
+
+    function mostraStatoPdf(tipo, testo) {
+      const stato = document.getElementById("statoPdfModulo");
+      if (!stato) return;
+      stato.className = "pdf-stato " + tipo;
+      stato.textContent = testo;
+    }
+
+    function aggiornaPulsantiPresetPdf() {
+      const btnScad = document.getElementById("presetScadenza");
+      const btnBudg = document.getElementById("presetBudget");
+      if (btnScad) btnScad.classList.toggle("attivo", presetPdfAttivo === "scadenza");
+      if (btnBudg) btnBudg.classList.toggle("attivo", presetPdfAttivo === "budget");
+    }
+
+    // Ricostruisce le righe di testo di una pagina PDF preservando l'ordine visivo
+    function testoPaginaDaItems(items) {
+      const righe = [];
+      let rigaCorrente = [];
+      let yPrecedente = null;
+      (items || []).forEach(function (item) {
+        const testo = String(item.str || "").replace(/\s+/g, " ").trim();
+        if (!testo) return;
+        const y = item.transform ? item.transform[5] : null;
+        if (yPrecedente !== null && y !== null && Math.abs(y - yPrecedente) > 4) {
+          if (rigaCorrente.length > 0) righe.push(rigaCorrente.join(" "));
+          rigaCorrente = [testo];
+        } else {
+          rigaCorrente.push(testo);
+        }
+        if (y !== null) yPrecedente = y;
+      });
+      if (rigaCorrente.length > 0) righe.push(rigaCorrente.join(" "));
+      return righe.join("\n");
+    }
+
+    function apriPannelloPdf(nomeFile, pagineLette, pagineTotali, testo) {
+      testoPdfCorrente = testo;
+      presetPdfAttivo = "";
+      indiceOccorrenzaPdf = -1;
+
+      const cerca = document.getElementById("cercaNelPdf");
+      if (cerca) cerca.value = "";
+      const meta = document.getElementById("metaPdfModulo");
+      if (meta) {
+        meta.textContent = nomeFile + " · " + pagineLette + " di " + pagineTotali +
+                           (pagineTotali === 1 ? " pagina letta" : " pagine lette");
+      }
+      aggiornaPulsantiPresetPdf();
+
+      const dialogo = document.getElementById("finestraModulo");
+      if (dialogo) dialogo.classList.add("con-pdf");
+      renderizzaTestoPdf(null);
+    }
+
+    function renderizzaTestoPdf(regex) {
+      const visore = document.getElementById("testoPdfVisore");
+      const conteggio = document.getElementById("conteggioCercaPdf");
+      if (!visore) return;
+
+      if (!regex || !testoPdfCorrente) {
+        visore.innerHTML = proteggi(testoPdfCorrente);
+        visore.scrollTop = 0;
+        indiceOccorrenzaPdf = -1;
+        if (conteggio) conteggio.textContent = "";
+        return;
+      }
+
+      const rx = new RegExp(regex.source, "gi");
+      let html = "";
+      let ultimoIndice = 0;
+      let trovate = 0;
+      let match;
+
+      while ((match = rx.exec(testoPdfCorrente)) !== null) {
+        if (match[0] === "") { rx.lastIndex++; continue; }
+        html += proteggi(testoPdfCorrente.slice(ultimoIndice, match.index));
+        html += '<mark class="pdf-evidenza">' + proteggi(match[0]) + "</mark>";
+        ultimoIndice = match.index + match[0].length;
+        trovate++;
+        if (trovate >= 400) break;
+      }
+      html += proteggi(testoPdfCorrente.slice(ultimoIndice));
+      visore.innerHTML = html;
+
+      if (trovate === 0) {
+        indiceOccorrenzaPdf = -1;
+        if (conteggio) conteggio.textContent = "0 trovati";
+        return;
+      }
+      vaiAOccorrenzaPdf(0);
+    }
+
+    function vaiAOccorrenzaPdf(indice) {
+      const visore = document.getElementById("testoPdfVisore");
+      const conteggio = document.getElementById("conteggioCercaPdf");
+      if (!visore) return;
+
+      const segni = visore.querySelectorAll("mark.pdf-evidenza");
+      if (segni.length === 0) {
+        indiceOccorrenzaPdf = -1;
+        if (conteggio) conteggio.textContent = "0 trovati";
+        return;
+      }
+
+      const totale = segni.length;
+      indiceOccorrenzaPdf = ((indice % totale) + totale) % totale;
+      segni.forEach(function (el, i) {
+        el.classList.toggle("corrente", i === indiceOccorrenzaPdf);
+      });
+      if (conteggio) conteggio.textContent = (indiceOccorrenzaPdf + 1) + " / " + totale;
+
+      const attivo = segni[indiceOccorrenzaPdf];
+      if (attivo && attivo.scrollIntoView) {
+        attivo.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function spostaOccorrenzaPdf(delta) {
+      if (indiceOccorrenzaPdf < 0) return;
+      vaiAOccorrenzaPdf(indiceOccorrenzaPdf + delta);
+    }
+
+    function aggiornaRicercaPdf() {
+      presetPdfAttivo = "";
+      aggiornaPulsantiPresetPdf();
+      const input = document.getElementById("cercaNelPdf");
+      const termine = input ? input.value.trim() : "";
+      if (!termine) {
+        renderizzaTestoPdf(null);
+        return;
+      }
+      const sicuro = termine.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      renderizzaTestoPdf(new RegExp(sicuro, "gi"));
+    }
+
+    function cercaPresetPdf(tipo) {
+      const input = document.getElementById("cercaNelPdf");
+      if (input) input.value = "";
+      if (tipo === "tutto" || !PRESET_RICERCA_PDF[tipo]) {
+        presetPdfAttivo = "";
+        aggiornaPulsantiPresetPdf();
+        renderizzaTestoPdf(null);
+        return;
+      }
+      presetPdfAttivo = tipo;
+      aggiornaPulsantiPresetPdf();
+      renderizzaTestoPdf(PRESET_RICERCA_PDF[tipo]);
+    }
+
+    async function gestisciFilePDF(file) {
+      if (!file) return;
+      if (!document.getElementById("finestraModulo").open || idInModifica !== null) {
+        apriModulo();
+      } else {
+        resettaStatoPdfModulo();
+      }
+
+      const btn = document.getElementById("btnImportaPdfModulo");
+      if (btn) btn.disabled = true;
+      mostraStatoPdf("caricamento", "Lettura PDF in corso (" + file.name + ")...");
+
+      try {
+        if (!window.pdfjsLib) {
+          throw new Error("Libreria PDF.js non disponibile: verifica la connessione internet.");
+        }
+        if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+        }
+
+        const buffer = await file.arrayBuffer();
+        const documento = await window.pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+        const pagineDaLeggere = Math.min(documento.numPages, MAX_PAGINE_PDF);
+        const pagine = [];
+
+        for (let i = 1; i <= pagineDaLeggere; i++) {
+          const pagina = await documento.getPage(i);
+          const contenuto = await pagina.getTextContent();
+          const testoPagina = testoPaginaDaItems(contenuto.items);
+          if (testoPagina.trim()) {
+            pagine.push("=== Pagina " + i + " ===\n" + testoPagina);
+          }
+        }
+
+        const testoCompleto = pagine.join("\n\n").trim();
+        const caratteriUtili = testoCompleto.replace(/\s+/g, "").length;
+
+        if (caratteriUtili < 40) {
+          chiudiPannelloPdf();
+          mostraStatoPdf(
+            "avviso",
+            "Il PDF non contiene testo selezionabile (probabile scansione immagine). " +
+            "Puoi comunque compilare manualmente i campi qui sotto."
+          );
+          return;
+        }
+
+        apriPannelloPdf(file.name, pagineDaLeggere, documento.numPages, testoCompleto);
+        mostraStatoPdf(
+          "ok",
+          "PDF caricato per consultazione: consulta il testo qui accanto (usa i pulsanti rapidi o la ricerca) e compila i campi manualmente prima di salvare."
+        );
+      } catch (err) {
+        chiudiPannelloPdf();
+        mostraStatoPdf(
+          "errore",
+          "Impossibile leggere il file PDF (" + (err && err.message ? err.message : "file non valido o protetto") +
+          "). Puoi comunque inserire il bando manualmente."
+        );
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    document.getElementById("sceltaPDF").addEventListener("change", function (evento) {
+      const file = evento.target.files && evento.target.files[0];
+      evento.target.value = "";
+      if (file) gestisciFilePDF(file);
+    });
+
+    function vaiARadar() {
+      cambiaSezione("bandi");
+      cambiaVista("radar");
+    }
+
+    function vaiABandiConFiltro(tipo) {
+      document.getElementById("filtroCerca").value = "";
+      document.getElementById("filtroStato").value = (tipo === "idonei") ? "Idoneo" : "Tutti";
+      document.getElementById("filtroArea").value  = "Tutte";
+      document.getElementById("ordinaPer").value   = (tipo === "scadenza") ? "scadenza" : "punteggio";
+      cambiaSezione("bandi");
+      mostraTabella();
     }
 
     // ===== ALL'APERTURA DELLA PAGINA =====
     // Si collega al database e, se l'utente aveva già fatto l'accesso, entra direttamente
     async function avvia() {
       preparaFiltroArea();
+      inizializzaModaleDettaglio();
       concetti = leggiConcetti(CONCETTI_INIZIALI);
       const messaggio = document.getElementById("messaggioAccesso");
 
