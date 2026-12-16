@@ -335,15 +335,43 @@
     .btn-home-link.primario { background: var(--brand-primario); border-color: var(--brand-primario); color: var(--colore-bianco); }
     .btn-home-link.primario:hover { background: var(--brand-secondario); border-color: var(--brand-secondario); }
 
-    /* Box formula punteggio */
-    .formula-lista { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
-    .formula-voce { display: flex; justify-content: space-between; align-items: center; gap: 10px;
-                    padding: 11px 14px; border-radius: 9px; background: var(--bg-superficie-soft); border: 1px solid var(--bordo-chiaro);
+    /* Box formula punteggio + mini-barre proporzionali */
+    .home-col-dx { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+    .formula-lista { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+    .formula-voce { display: flex; flex-direction: column; gap: 7px;
+                    padding: 10px 13px; border-radius: 9px; background: var(--bg-superficie-soft); border: 1px solid var(--bordo-chiaro);
                     font-size: 13px; }
+    .formula-riga-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .formula-voce strong { color: var(--brand-secondario); }
     .formula-punti { font-weight: bold; white-space: nowrap; color: var(--brand-secondario);
                      background: var(--tint-viola-scuro); padding: 3px 9px; border-radius: 999px; font-size: 12px; }
     .formula-punti.penalita { background: #fdecec; color: #b00020; }
+    .formula-barra-track { width: 100%; height: 6px; border-radius: 999px; background: var(--colore-grigio); overflow: hidden; }
+    .formula-barra-fill { height: 100%; border-radius: 999px; }
+    .formula-barra-fill.area     { width: 60%; background: var(--brand-primario); }
+    .formula-barra-fill.concetti { width: 40%; background: var(--brand-secondario); }
+    .formula-barra-fill.scadenza { width: 20%; background: var(--colore-nero); opacity: 0.72; }
+
+    /* Card "Attività recenti" nella colonna destra */
+    .attivita-lista { display: flex; flex-direction: column; gap: 8px; }
+    .attivita-item { width: 100%; box-sizing: border-box; text-align: left; display: flex; align-items: flex-start; gap: 10px;
+                     padding: 9px 11px; border-radius: 9px; border: 1px solid var(--bordo-chiaro);
+                     background: var(--bg-superficie-soft); color: var(--testo-principale); font-size: 13px;
+                     transition: border-color 0.16s ease, background-color 0.16s ease; }
+    button.attivita-item { cursor: pointer; }
+    button.attivita-item:hover { border-color: var(--brand-primario); background: var(--tint-viola-scuro); }
+    button.attivita-item:focus-visible { outline: 2px solid var(--brand-primario); outline-offset: 2px; }
+    .attivita-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; background: var(--brand-secondario); }
+    .attivita-dot.primario   { background: var(--brand-primario); }
+    .attivita-dot.secondario { background: var(--brand-secondario); }
+    .attivita-dot.neutro     { background: var(--colore-nero); }
+    .attivita-corpo { flex: 1; min-width: 0; }
+    .attivita-titolo { font-weight: 600; color: var(--testo-principale); line-height: 1.3; word-break: break-word; }
+    .attivita-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+                     margin-top: 2px; font-size: 11.5px; color: var(--testo-secondario); }
+    .attivita-tempo { white-space: nowrap; font-weight: 600; color: var(--brand-secondario); }
+    .attivita-vuoto { padding: 16px 12px; border-radius: 9px; border: 1px dashed var(--bordo-brand);
+                      background: var(--bg-superficie-soft); color: var(--testo-secondario); font-size: 13px; text-align: center; }
     .formula-legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; padding-top: 14px;
                        border-top: 1px solid var(--bordo-chiaro); font-size: 12px; color: var(--testo-secondario); align-items: center; }
     .formula-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-weight: bold; font-size: 11px; }
@@ -489,7 +517,7 @@
     /* Rispetto prefers-reduced-motion */
     @media (prefers-reduced-motion: reduce) {
       .radar-sweep, .radar-blip-pulse, tr.evidenziata td { animation: none !important; }
-      .pulsante, .nav-btn, .btn-home-primario, .btn-home-secondario, .home-kpi-card, .bando-caldo-item, .btn-home-link { transition: none !important; }
+      .pulsante, .nav-btn, .btn-home-primario, .btn-home-secondario, .home-kpi-card, .bando-caldo-item, .btn-home-link, .attivita-item { transition: none !important; }
     }
 
     /* Responsività tablet / smartphone */
@@ -665,31 +693,48 @@
         <div id="listaBandiCaldi" class="bandi-caldi-lista"></div>
       </div>
 
-      <div class="home-card">
-        <h3>Come funziona il punteggio (0–100)</h3>
-        <p class="home-card-desc">Ogni bando viene valutato in automatico combinando tre fattori chiave per JESAP:</p>
-        <div class="formula-lista">
-          <div class="formula-voce">
-            <span><strong>Area tematica</strong> — affinità con i servizi JESAP</span>
-            <span class="formula-punti">+60 / +30 / 0</span>
+      <div class="home-col-dx">
+        <div class="home-card">
+          <h3>Come funziona il punteggio (0–100)</h3>
+          <p class="home-card-desc">Ogni bando viene valutato in automatico combinando tre fattori chiave per JESAP:</p>
+          <div class="formula-lista">
+            <div class="formula-voce">
+              <div class="formula-riga-top">
+                <span><strong>Area tematica</strong> — affinità con i servizi JESAP</span>
+                <span class="formula-punti">+60 / +30 / 0</span>
+              </div>
+              <div class="formula-barra-track" aria-hidden="true"><div class="formula-barra-fill area"></div></div>
+            </div>
+            <div class="formula-voce">
+              <div class="formula-riga-top">
+                <span><strong>Concetti chiave</strong> — parole trovate (+10 cad.)</span>
+                <span class="formula-punti">max +40</span>
+              </div>
+              <div class="formula-barra-track" aria-hidden="true"><div class="formula-barra-fill concetti"></div></div>
+            </div>
+            <div class="formula-voce">
+              <div class="formula-riga-top">
+                <span><strong>Scadenza</strong> — urgenza sotto 14 giorni (scaduto = 0)</span>
+                <span class="formula-punti penalita">−20</span>
+              </div>
+              <div class="formula-barra-track" aria-hidden="true"><div class="formula-barra-fill scadenza"></div></div>
+            </div>
           </div>
-          <div class="formula-voce">
-            <span><strong>Concetti chiave</strong> — parole trovate (+10 cad.)</span>
-            <span class="formula-punti">max +40</span>
+          <div class="formula-legenda">
+            <span><span class="formula-pill alto">70+</span> Alta pertinenza</span>
+            <span><span class="formula-pill medio">40–69</span> Media</span>
+            <span><span class="formula-pill basso">&lt;40</span> Bassa</span>
           </div>
-          <div class="formula-voce">
-            <span><strong>Scadenza</strong> — urgenza sotto 14 giorni (scaduto = 0)</span>
-            <span class="formula-punti penalita">−20</span>
+          <div class="home-card-azioni">
+            <button type="button" class="btn-home-link primario" onclick="vaiARadar()">Apri Vista Radar</button>
+            <button type="button" class="btn-home-link" onclick="cambiaSezione('bandi')">Elenco Bandi →</button>
           </div>
         </div>
-        <div class="formula-legenda">
-          <span><span class="formula-pill alto">70+</span> Alta pertinenza</span>
-          <span><span class="formula-pill medio">40–69</span> Media</span>
-          <span><span class="formula-pill basso">&lt;40</span> Bassa</span>
-        </div>
-        <div class="home-card-azioni">
-          <button type="button" class="btn-home-link primario" onclick="vaiARadar()">Apri Vista Radar</button>
-          <button type="button" class="btn-home-link" onclick="cambiaSezione('bandi')">Elenco Bandi →</button>
+
+        <div class="home-card">
+          <h3>Attività recenti</h3>
+          <p class="home-card-desc">Ultimi aggiornamenti su bandi, stati e note del team.</p>
+          <div id="listaAttivitaRecenti" class="attivita-lista"></div>
         </div>
       </div>
     </div>
@@ -1394,6 +1439,12 @@
       if (!ok) return;                        // errore: la finestra resta aperta con i dati
 
       await ricaricaBandi();                  // ridisegna la tabella (il punteggio si ricalcola da solo)
+      registraAttivita({
+        idBando: inModifica ? idInModifica : dati.ID,
+        titolo: dati.Titolo,
+        descrizione: inModifica ? "Dettagli bando aggiornati" : "Nuovo bando inserito",
+        tipo: inModifica ? "secondario" : "primario"
+      });
       chiudiModulo();                         // chiude la finestra
     }
 
@@ -1474,6 +1525,9 @@
         const bando = trovaBando(id);
         if (bando) bando.Note = noteInSospeso[id];
       });
+      if (!attivitaInizializzate) {
+        inizializzaAttivitaDaBandi(data);
+      }
       mostraTabella();
     }
 
@@ -1495,7 +1549,10 @@
 
     function avviaTempoReale() {
       sb.channel("bandoradar")
-        .on("postgres_changes", { event: "*", schema: "public", table: "bandi" }, programmaRicarica)
+        .on("postgres_changes", { event: "*", schema: "public", table: "bandi" }, function (payload) {
+          gestisciEventoRealtimeBandi(payload);
+          programmaRicarica();
+        })
         .on("postgres_changes", { event: "*", schema: "public", table: "impostazioni" }, function () { recuperaConcetti(); recuperaCostoOrario(); })
         .subscribe();
     }
@@ -1817,6 +1874,12 @@
       if (!bando) return;
       bando.Stato = nuovoStato;
       mostraTabella();                        // ridisegna subito per aggiornare il colore della riga
+      registraAttivita({
+        idBando: id,
+        titolo: bando.Titolo,
+        descrizione: "Stato aggiornato a " + nuovoStato,
+        tipo: "secondario"
+      });
       eseguiSuDatabase("cambiare lo stato", sb.from("bandi").update({ stato: nuovoStato }).eq("id", id));
     }
 
@@ -1835,7 +1898,15 @@
         const testo = noteInSospeso[id];
         const ok = await eseguiSuDatabase("salvare la nota",
                                           sb.from("bandi").update({ note: testo.trim() }).eq("id", id));
-        if (ok && noteInSospeso[id] === testo) delete noteInSospeso[id];   // salvata e non più cambiata
+        if (ok && noteInSospeso[id] === testo) {
+          delete noteInSospeso[id];   // salvata e non più cambiata
+          registraAttivita({
+            idBando: id,
+            titolo: bando.Titolo,
+            descrizione: testo.trim() ? "Nota salvata" : "Nota svuotata",
+            tipo: "secondario"
+          });
+        }
       }, 700);
     }
 
@@ -1845,8 +1916,16 @@
       if (!bando) return;
       if (!confirm("Eliminare il bando " + bando.ID + " - " + bando.Titolo + "?\n" +
                    "Verrà eliminato per tutto il team.")) return;
+      const titoloEliminato = bando.Titolo;
       bandi = bandi.filter(function (b) { return b.ID !== id; });
       mostraTabella();
+      registraAttivita({
+        idBando: null,
+        idTracking: id,
+        titolo: titoloEliminato || id,
+        descrizione: "Bando eliminato",
+        tipo: "neutro"
+      });
       await eseguiSuDatabase("eliminare il bando", sb.from("bandi").delete().eq("id", id));
     }
 
@@ -2492,6 +2571,135 @@
       aggiornaTesto("homeNumScadenza", inScadenza);
       aggiornaTesto("homeRadarCount", bandi.length);
       aggiornaBandiCaldiHome();
+      renderizzaAttivitaRecenti();
+    }
+
+    // ===== FEED "ATTIVITÀ RECENTI" IN HOME =====
+    const MAX_ATTIVITA_RECENTI = 5;
+    const FINESTRA_ECO_REALTIME_MS = 8000;
+    const ultimeAzioniLocaliBando = {};
+    let attivitaRecenti = [];
+    let attivitaInizializzate = false;
+
+    function formattaTempoRelativo(ts, fallback) {
+      if (!ts || isNaN(ts)) return fallback || "recente";
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 45) return "ora";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return diffMin + " min fa";
+      const diffOre = Math.floor(diffMin / 60);
+      if (diffOre < 24) return diffOre + " h fa";
+      const d = new Date(ts);
+      return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") +
+             " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+
+    function registraAttivita(voce) {
+      const ora = voce.timestamp || Date.now();
+      const idTracciato = voce.idTracking || voce.idBando || null;
+      if (voce.origine !== "realtime" && idTracciato) {
+        ultimeAzioniLocaliBando[idTracciato] = ora;
+      }
+
+      const chiave = (voce.tipo || "secondario") + "|" + (voce.idBando || "") + "|" + (voce.descrizione || "");
+      const duplicato = attivitaRecenti.some(function (a) {
+        return a.chiave === chiave && Math.abs(ora - a.timestamp) < 5000;
+      });
+      if (duplicato) return;
+
+      attivitaRecenti.unshift({
+        chiave: chiave,
+        idBando: voce.idBando || null,
+        titolo: voce.titolo || "Bando",
+        descrizione: voce.descrizione || "Aggiornamento",
+        tipo: voce.tipo || "secondario",
+        timestamp: ora,
+        testoData: voce.testoData || ""
+      });
+      if (attivitaRecenti.length > MAX_ATTIVITA_RECENTI) {
+        attivitaRecenti = attivitaRecenti.slice(0, MAX_ATTIVITA_RECENTI);
+      }
+      renderizzaAttivitaRecenti();
+    }
+
+    function inizializzaAttivitaDaBandi(righeRaw) {
+      attivitaInizializzate = true;
+      if (!Array.isArray(righeRaw) || righeRaw.length === 0) {
+        attivitaRecenti = [];
+        renderizzaAttivitaRecenti();
+        return;
+      }
+
+      const ordinate = righeRaw.slice().sort(function (a, b) {
+        const ta = Date.parse(a.updated_at || a.created_at || "") || 0;
+        const tb = Date.parse(b.updated_at || b.created_at || "") || 0;
+        if (tb !== ta) return tb - ta;
+        const na = parseInt(String(a.id || "").replace(/\D/g, ""), 10) || 0;
+        const nb = parseInt(String(b.id || "").replace(/\D/g, ""), 10) || 0;
+        return nb - na;
+      });
+
+      attivitaRecenti = ordinate.slice(0, MAX_ATTIVITA_RECENTI).map(function (r) {
+        const ts = Date.parse(r.updated_at || r.created_at || "");
+        const stato = r.stato || "Nuovo";
+        return {
+          chiave: "init|" + (r.id || ""),
+          idBando: r.id || null,
+          titolo: r.titolo || r.id || "Bando",
+          descrizione: "In elenco · " + stato,
+          tipo: stato === "Idoneo" ? "primario" : "secondario",
+          timestamp: isNaN(ts) ? null : ts,
+          testoData: r.id || "in elenco"
+        };
+      });
+      renderizzaAttivitaRecenti();
+    }
+
+    function gestisciEventoRealtimeBandi(payload) {
+      if (!payload) return;
+      const tipoEvento = payload.eventType;
+      const riga = (tipoEvento === "DELETE") ? (payload.old || {}) : (payload.new || {});
+      const id = riga.id || null;
+      if (id && ultimeAzioniLocaliBando[id] && (Date.now() - ultimeAzioniLocaliBando[id]) < FINESTRA_ECO_REALTIME_MS) {
+        return;
+      }
+      const esistente = id ? trovaBando(id) : null;
+      const titolo = riga.titolo || (esistente && esistente.Titolo) || id || "Bando";
+
+      if (tipoEvento === "INSERT") {
+        registraAttivita({ idBando: id, titolo: titolo, descrizione: "Nuovo bando (realtime)", tipo: "primario", origine: "realtime" });
+      } else if (tipoEvento === "UPDATE") {
+        registraAttivita({ idBando: id, titolo: titolo, descrizione: "Aggiornato via realtime", tipo: "secondario", origine: "realtime" });
+      } else if (tipoEvento === "DELETE") {
+        registraAttivita({ idBando: null, titolo: titolo, descrizione: "Rimosso via realtime", tipo: "neutro", origine: "realtime" });
+      }
+    }
+
+    function renderizzaAttivitaRecenti() {
+      const contenitore = document.getElementById("listaAttivitaRecenti");
+      if (!contenitore) return;
+
+      if (attivitaRecenti.length === 0) {
+        contenitore.innerHTML = '<div class="attivita-vuoto">Nessuna attività recente registrata.</div>';
+        return;
+      }
+
+      contenitore.innerHTML = attivitaRecenti.map(function (item) {
+        const cliccabile = Boolean(item.idBando && trovaBando(item.idBando));
+        const tag = cliccabile ? "button" : "div";
+        const attrs = cliccabile
+          ? ' type="button" class="attivita-item" data-id="' + proteggi(item.idBando) + '" onclick="apriDettaglioBando(this.dataset.id)"'
+          : ' class="attivita-item"';
+        const tempo = formattaTempoRelativo(item.timestamp, item.testoData);
+
+        return "<" + tag + attrs + ">" +
+               '<span class="attivita-dot ' + proteggi(item.tipo) + '" aria-hidden="true"></span>' +
+               '<div class="attivita-corpo">' +
+               '<div class="attivita-titolo">' + proteggi(item.titolo) + "</div>" +
+               '<div class="attivita-meta"><span>' + proteggi(item.descrizione) + "</span>" +
+               '<span class="attivita-tempo">' + proteggi(tempo) + "</span></div>" +
+               "</div></" + tag + ">";
+      }).join("");
     }
 
     // Seleziona automaticamente i bandi attivi più caldi e urgenti da mostrare in Home
