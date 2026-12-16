@@ -335,49 +335,47 @@
     .btn-home-link.primario { background: var(--brand-primario); border-color: var(--brand-primario); color: var(--colore-bianco); }
     .btn-home-link.primario:hover { background: var(--brand-secondario); border-color: var(--brand-secondario); }
 
-    /* Box formula punteggio + mini-barre proporzionali */
-    .home-col-dx { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-    .formula-lista { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
-    .formula-voce { display: flex; flex-direction: column; gap: 7px;
-                    padding: 10px 13px; border-radius: 9px; background: var(--bg-superficie-soft); border: 1px solid var(--bordo-chiaro);
+    /* Box formula punteggio */
+    .formula-lista { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
+    .formula-voce { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+                    padding: 11px 14px; border-radius: 9px; background: var(--bg-superficie-soft); border: 1px solid var(--bordo-chiaro);
                     font-size: 13px; }
-    .formula-riga-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .formula-voce strong { color: var(--brand-secondario); }
     .formula-punti { font-weight: bold; white-space: nowrap; color: var(--brand-secondario);
                      background: var(--tint-viola-scuro); padding: 3px 9px; border-radius: 999px; font-size: 12px; }
     .formula-punti.penalita { background: #fdecec; color: #b00020; }
-    .formula-barra-track { width: 100%; height: 6px; border-radius: 999px; background: var(--colore-grigio); overflow: hidden; }
-    .formula-barra-fill { height: 100%; border-radius: 999px; }
-    .formula-barra-fill.area     { width: 60%; background: var(--brand-primario); }
-    .formula-barra-fill.concetti { width: 40%; background: var(--brand-secondario); }
-    .formula-barra-fill.scadenza { width: 20%; background: var(--colore-nero); opacity: 0.72; }
-
-    /* Card "Attività recenti" nella colonna destra */
-    .attivita-lista { display: flex; flex-direction: column; gap: 8px; }
-    .attivita-item { width: 100%; box-sizing: border-box; text-align: left; display: flex; align-items: flex-start; gap: 10px;
-                     padding: 9px 11px; border-radius: 9px; border: 1px solid var(--bordo-chiaro);
-                     background: var(--bg-superficie-soft); color: var(--testo-principale); font-size: 13px;
-                     transition: border-color 0.16s ease, background-color 0.16s ease; }
-    button.attivita-item { cursor: pointer; }
-    button.attivita-item:hover { border-color: var(--brand-primario); background: var(--tint-viola-scuro); }
-    button.attivita-item:focus-visible { outline: 2px solid var(--brand-primario); outline-offset: 2px; }
-    .attivita-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; background: var(--brand-secondario); }
-    .attivita-dot.primario   { background: var(--brand-primario); }
-    .attivita-dot.secondario { background: var(--brand-secondario); }
-    .attivita-dot.neutro     { background: var(--colore-nero); }
-    .attivita-corpo { flex: 1; min-width: 0; }
-    .attivita-titolo { font-weight: 600; color: var(--testo-principale); line-height: 1.3; word-break: break-word; }
-    .attivita-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px;
-                     margin-top: 2px; font-size: 11.5px; color: var(--testo-secondario); }
-    .attivita-tempo { white-space: nowrap; font-weight: 600; color: var(--brand-secondario); }
-    .attivita-vuoto { padding: 16px 12px; border-radius: 9px; border: 1px dashed var(--bordo-brand);
-                      background: var(--bg-superficie-soft); color: var(--testo-secondario); font-size: 13px; text-align: center; }
     .formula-legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; padding-top: 14px;
                        border-top: 1px solid var(--bordo-chiaro); font-size: 12px; color: var(--testo-secondario); align-items: center; }
     .formula-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-weight: bold; font-size: 11px; }
     .formula-pill.alto  { background: #1e7b34; color: var(--colore-bianco); }
     .formula-pill.medio { background: #e0a800; color: var(--colore-bianco); }
     .formula-pill.basso { background: #d5d7dc; color: var(--testo-principale); }
+
+    /* ===== FINESTRA "GUIDA" (si apre dal menu in alto) ===== */
+    dialog.guida-finestra { width: min(880px, 94vw); max-height: 90vh; overflow: hidden; }
+    dialog.guida-finestra[open] { display: flex; flex-direction: column; }
+    dialog.guida-finestra .testata { flex: 0 0 auto; }
+    .guida-corpo { overflow-y: auto; padding: 4px 24px 24px; line-height: 1.55; font-size: 14.5px; scroll-behavior: smooth; }
+    .guida-corpo h2 { color: var(--brand-primario); font-size: 20px; margin: 26px 0 8px; scroll-margin-top: 60px; }
+    .guida-corpo h3 { color: var(--brand-secondario); font-size: 16px; margin: 16px 0 6px; }
+    .guida-corpo p { margin: 8px 0; }
+    .guida-corpo ul, .guida-corpo ol { margin: 6px 0 10px; padding-left: 24px; }
+    .guida-corpo li { margin: 4px 0; }
+    .guida-corpo li::marker { color: var(--brand-primario); font-weight: bold; }
+    .guida-indice { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px;
+                    padding: 12px 0 10px; background: var(--bg-superficie); border-bottom: 1px solid var(--bordo-chiaro); }
+    .guida-indice button { border: 1px solid var(--bordo-brand); background: var(--tint-viola-scuro); color: var(--colore-nero);
+                           border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .guida-indice button:hover { background: var(--brand-primario); color: var(--colore-bianco); border-color: var(--brand-primario); }
+    .guida-nota { background: var(--bg-superficie-soft); border-left: 4px solid var(--brand-primario);
+                  padding: 10px 14px; border-radius: 0 6px 6px 0; }
+    .guida-formula { background: var(--brand-primario); color: var(--colore-bianco); font-weight: bold;
+                     text-align: center; padding: 10px 14px; border-radius: 6px; }
+    .guida-scroll { overflow-x: auto; margin: 8px 0 12px; }
+    table.guida-tab { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.guida-tab th { background: var(--brand-primario); color: var(--colore-bianco); text-align: left; padding: 8px 10px; }
+    table.guida-tab td { padding: 8px 10px; border: 1px solid var(--bordo-chiaro); vertical-align: top; }
+    table.guida-tab tbody tr:nth-child(even) td { background: var(--bg-superficie-soft); }
 
     /* ===== MODALE DETTAGLIO BANDO ===== */
     table tr[data-id] td { cursor: pointer; }
@@ -517,7 +515,7 @@
     /* Rispetto prefers-reduced-motion */
     @media (prefers-reduced-motion: reduce) {
       .radar-sweep, .radar-blip-pulse, tr.evidenziata td { animation: none !important; }
-      .pulsante, .nav-btn, .btn-home-primario, .btn-home-secondario, .home-kpi-card, .bando-caldo-item, .btn-home-link, .attivita-item { transition: none !important; }
+      .pulsante, .nav-btn, .btn-home-primario, .btn-home-secondario, .home-kpi-card, .bando-caldo-item, .btn-home-link { transition: none !important; }
     }
 
     /* Responsività tablet / smartphone */
@@ -566,6 +564,7 @@
     <nav class="nav-principale" aria-label="Sezioni principali">
       <button type="button" id="navHome" class="nav-btn attivo" aria-current="page" onclick="cambiaSezione('home')">Home</button>
       <button type="button" id="navBandi" class="nav-btn" onclick="cambiaSezione('bandi')">Elenco Bandi</button>
+      <button type="button" id="navGuida" class="nav-btn" aria-haspopup="dialog" onclick="apriGuida()">Guida</button>
     </nav>
     <div class="azioni">
       <button class="pulsante principale" onclick="apriModulo()">+ Nuovo bando</button>
@@ -693,48 +692,31 @@
         <div id="listaBandiCaldi" class="bandi-caldi-lista"></div>
       </div>
 
-      <div class="home-col-dx">
-        <div class="home-card">
-          <h3>Come funziona il punteggio (0–100)</h3>
-          <p class="home-card-desc">Ogni bando viene valutato in automatico combinando tre fattori chiave per JESAP:</p>
-          <div class="formula-lista">
-            <div class="formula-voce">
-              <div class="formula-riga-top">
-                <span><strong>Area tematica</strong> — affinità con i servizi JESAP</span>
-                <span class="formula-punti">+60 / +30 / 0</span>
-              </div>
-              <div class="formula-barra-track" aria-hidden="true"><div class="formula-barra-fill area"></div></div>
-            </div>
-            <div class="formula-voce">
-              <div class="formula-riga-top">
-                <span><strong>Concetti chiave</strong> — parole trovate (+10 cad.)</span>
-                <span class="formula-punti">max +40</span>
-              </div>
-              <div class="formula-barra-track" aria-hidden="true"><div class="formula-barra-fill concetti"></div></div>
-            </div>
-            <div class="formula-voce">
-              <div class="formula-riga-top">
-                <span><strong>Scadenza</strong> — urgenza sotto 14 giorni (scaduto = 0)</span>
-                <span class="formula-punti penalita">−20</span>
-              </div>
-              <div class="formula-barra-track" aria-hidden="true"><div class="formula-barra-fill scadenza"></div></div>
-            </div>
+      <div class="home-card">
+        <h3>Come funziona il punteggio (0–100)</h3>
+        <p class="home-card-desc">Ogni bando viene valutato in automatico combinando tre fattori chiave per JESAP:</p>
+        <div class="formula-lista">
+          <div class="formula-voce">
+            <span><strong>Area tematica</strong> — affinità con i servizi JESAP</span>
+            <span class="formula-punti">+60 / +30 / 0</span>
           </div>
-          <div class="formula-legenda">
-            <span><span class="formula-pill alto">70+</span> Alta pertinenza</span>
-            <span><span class="formula-pill medio">40–69</span> Media</span>
-            <span><span class="formula-pill basso">&lt;40</span> Bassa</span>
+          <div class="formula-voce">
+            <span><strong>Concetti chiave</strong> — parole trovate (+10 cad.)</span>
+            <span class="formula-punti">max +40</span>
           </div>
-          <div class="home-card-azioni">
-            <button type="button" class="btn-home-link primario" onclick="vaiARadar()">Apri Vista Radar</button>
-            <button type="button" class="btn-home-link" onclick="cambiaSezione('bandi')">Elenco Bandi →</button>
+          <div class="formula-voce">
+            <span><strong>Scadenza</strong> — urgenza sotto 14 giorni (scaduto = 0)</span>
+            <span class="formula-punti penalita">−20</span>
           </div>
         </div>
-
-        <div class="home-card">
-          <h3>Attività recenti</h3>
-          <p class="home-card-desc">Ultimi aggiornamenti su bandi, stati e note del team.</p>
-          <div id="listaAttivitaRecenti" class="attivita-lista"></div>
+        <div class="formula-legenda">
+          <span><span class="formula-pill alto">70+</span> Alta pertinenza</span>
+          <span><span class="formula-pill medio">40–69</span> Media</span>
+          <span><span class="formula-pill basso">&lt;40</span> Bassa</span>
+        </div>
+        <div class="home-card-azioni">
+          <button type="button" class="btn-home-link primario" onclick="vaiARadar()">Apri Vista Radar</button>
+          <button type="button" class="btn-home-link" onclick="cambiaSezione('bandi')">Elenco Bandi →</button>
         </div>
       </div>
     </div>
@@ -868,6 +850,187 @@
   </section>
 
   </div>
+
+  <!-- Finestra "Guida": si apre dal pulsante Guida del menu in alto -->
+  <dialog class="modulo guida-finestra" id="finestraGuida" aria-labelledby="titoloGuida">
+    <div class="testata">
+      <h3 id="titoloGuida">Guida all'utilizzo di BandoRadar</h3>
+      <button type="button" class="chiudi" title="Chiudi" onclick="chiudiGuida()">✕</button>
+    </div>
+    <div class="corpo guida-corpo">
+      <nav class="guida-indice" aria-label="Indice della guida">
+        <button type="button" onclick="vaiASezioneGuida('g1')">Cos'è</button>
+        <button type="button" onclick="vaiASezioneGuida('g2')">Accesso</button>
+        <button type="button" onclick="vaiASezioneGuida('g3')">Menu</button>
+        <button type="button" onclick="vaiASezioneGuida('g4')">Home</button>
+        <button type="button" onclick="vaiASezioneGuida('g5')">Punteggio</button>
+        <button type="button" onclick="vaiASezioneGuida('g6')">Elenco</button>
+        <button type="button" onclick="vaiASezioneGuida('g7')">Scheda bando</button>
+        <button type="button" onclick="vaiASezioneGuida('g8')">Nuovo bando</button>
+        <button type="button" onclick="vaiASezioneGuida('g9')">CSV</button>
+        <button type="button" onclick="vaiASezioneGuida('g10')">Export/Svuota</button>
+        <button type="button" onclick="vaiASezioneGuida('g11')">Valore atteso</button>
+        <button type="button" onclick="vaiASezioneGuida('g12')">Criteri</button>
+        <button type="button" onclick="vaiASezioneGuida('g13')">Consigli</button>
+      </nav>
+
+      <h2 id="g1">1. Cos'è BandoRadar</h2>
+      <p>BandoRadar è il radar condiviso di JESAP per intercettare i bandi giusti. Raccoglie le opportunità di finanziamento, calcola automaticamente un punteggio di pertinenza da 0 a 100 per JESAP e permette a tutto il team di fare screening collaborativo in tempo reale su stati, valore atteso e note.</p>
+      <p>Con BandoRadar puoi:</p>
+      <ul>
+        <li>vedere a colpo d'occhio quanti bandi sono monitorati, quali sono più pertinenti e quali stanno per scadere;</li>
+        <li>filtrare, ordinare e confrontare i bandi per punteggio, scadenza, budget, valore atteso e rendimento per ora;</li>
+        <li>aggiornare stato e note di ogni bando, con salvataggio e sincronizzazione automatici per tutto il team e registro delle <b>Attività recenti</b>;</li>
+        <li>consultare il testo di un bando in PDF affiancato al modulo di inserimento e importare/esportare l'elenco in formato CSV.</li>
+      </ul>
+
+      <h2 id="g2">2. Accesso</h2>
+      <p>BandoRadar è ad accesso riservato al team.</p>
+      <ol>
+        <li>Nella schermata <b>Accedi</b> inserisci l'<b>Email</b> e la <b>Password</b> che ti ha dato il team.</li>
+        <li>Premi <b>Accedi</b>. Per uscire usa il pulsante <b>Esci</b> in alto a destra.</li>
+      </ol>
+      <p class="guida-nota"><b>Nota:</b> accanto a <b>Esci</b> compare l'indicatore “● Sincronizzato”: significa che le tue modifiche sono salvate e allineate con quelle dei colleghi.</p>
+
+      <h2 id="g3">3. Come è organizzato il sito</h2>
+      <p>Il menu in alto ha tre voci (<b>Home</b>, <b>Elenco Bandi</b> e <b>Guida</b>), più una barra di azioni rapide.</p>
+      <div class="guida-scroll"><table class="guida-tab">
+        <thead><tr><th>Elemento</th><th>A cosa serve</th></tr></thead>
+        <tbody>
+          <tr><td><b>Home</b></td><td>Panoramica: contatore Live, metriche chiave, bandi più caldi e urgenti, spiegazione del punteggio e attività recenti del team.</td></tr>
+          <tr><td><b>Elenco Bandi</b></td><td>L'elenco completo con filtri, ordinamenti, vista Tabella, vista 📡 Radar e pannelli di configurazione (CSV, punteggio, valore atteso).</td></tr>
+          <tr><td><b>Guida</b></td><td>Apre questa finestra con la guida completa all'utilizzo.</td></tr>
+          <tr><td><b>+ Nuovo bando</b></td><td>Apre il modulo per inserire un bando a mano, con possibilità di affiancare il testo di un PDF.</td></tr>
+          <tr><td><b>Carica CSV</b></td><td>Importa molti bandi insieme da un file CSV (scegliendo se aggiungere o sostituire).</td></tr>
+          <tr><td><b>📄 Carica PDF</b></td><td>Apre direttamente il modulo di inserimento con il pannello di lettura PDF affiancato, per consultarlo mentre compili i campi.</td></tr>
+          <tr><td><b>Esporta CSV</b></td><td>Scarica tutti i bandi attuali, completi di stati, note, ore stimate e probabilità.</td></tr>
+          <tr><td><b>Svuota elenco</b></td><td>Cancella tutti i bandi presenti: usalo con attenzione.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="g4">4. La Home</h2>
+      <p>La Home ti dà il quadro immediato della situazione. In alto trovi i pulsanti rapidi <b>Vai ai bandi</b> e <b>Apri Vista Radar</b>, insieme al badge <b>Live · X bandi monitorati</b>.</p>
+      <h3>I contatori</h3>
+      <ul>
+        <li><b>Totale bandi:</b> tutti i bandi in elenco (clic su “Vedi tutto l'elenco →”).</li>
+        <li><b>Alta pertinenza (70+):</b> i bandi con punteggio da 70 in su (clic su “Ordina per punteggio →”).</li>
+        <li><b>Bandi idonei:</b> quelli con stato Idoneo (clic su “Filtra per stato Idoneo →”).</li>
+        <li><b>In scadenza (entro 14 gg):</b> i bandi prossimi alla chiusura (clic su “Ordina per urgenza →”).</li>
+      </ul>
+      <p>Cliccando su un contatore si apre direttamente l'elenco già filtrato o ordinato di conseguenza.</p>
+      <h3>Bandi più caldi e urgenti</h3>
+      <p>Mostra le opportunità attive più rilevanti per pertinenza e scadenza ravvicinata. Clicca su un bando per aprire subito la sua scheda.</p>
+      <h3>Attività recenti</h3>
+      <p>In fondo alla Home trovi il feed degli ultimi aggiornamenti effettuati dal team su bandi, cambi di stato e note, utile per restare allineati sul lavoro dei colleghi.</p>
+
+      <h2 id="g5">5. Il punteggio di pertinenza (0–100)</h2>
+      <p>Ogni bando viene valutato in automatico combinando tre fattori chiave per JESAP:</p>
+      <div class="guida-scroll"><table class="guida-tab">
+        <thead><tr><th>Fattore</th><th>Come funziona</th><th>Punti</th></tr></thead>
+        <tbody>
+          <tr><td><b>Area tematica</b></td><td>Affinità del bando con i servizi JESAP</td><td>+60 / +30 / 0</td></tr>
+          <tr><td><b>Concetti chiave</b></td><td>Parole chiave trovate nel bando (+10 ciascuna)</td><td>max +40</td></tr>
+          <tr><td><b>Scadenza</b></td><td>Urgenza sotto i 14 giorni; un bando già scaduto vale 0</td><td>−20</td></tr>
+        </tbody>
+      </table></div>
+      <p>Lettura del punteggio: <b>70+ Alta pertinenza</b> · <b>40–69 Media</b> · <b>&lt;40 Bassa</b>.</p>
+
+      <h2 id="g6">6. L'Elenco Bandi</h2>
+      <h3>Riepilogo e filtri</h3>
+      <p>In cima alla pagina vedi sei indicatori sintetici: <b>Bandi in elenco</b>, <b>Alta pertinenza (70+)</b>, <b>Idonei</b>, <b>In scadenza (entro 14 giorni)</b>, <b>Bandi scaduti</b> e il <b>Valore atteso dei bandi in lavorazione (In analisi + Idonei)</b>.</p>
+      <p>Subito sotto puoi filtrare e ordinare tramite:</p>
+      <ul>
+        <li><b>Cerca:</b> per trovare un bando per parola chiave.</li>
+        <li><b>Stato:</b> Tutti, Nuovo, In analisi, Idoneo, Scartato, oppure Scaduti (data passata).</li>
+        <li><b>Area:</b> Tutte oppure una specifica area tematica.</li>
+        <li><b>Ordina per:</b> Punteggio (dal più alto), Scadenza (dalla più vicina), Budget (dal più alto), Valore atteso (dal più alto), Rendimento per ora (dal più alto) o Codice ID.</li>
+        <li><b>Azzera filtri:</b> per tornare rapidamente alla vista completa.</li>
+      </ul>
+      <h3>Vista Tabella e vista 📡 Radar</h3>
+      <p><b>Tabella:</b> l'elenco classico, una riga per bando. I bandi scaduti sono evidenziati con una riga rossa chiara.</p>
+      <p><b>📡 Radar:</b> una mappa visiva in cui i bandi sono disposti per area tematica; più sono vicini al centro, più la scadenza è ravvicinata (cerchi a 14, 30, 60 e 90 giorni; oltre i 90 giorni i punti stanno sul bordo). Il colore indica la pertinenza:</p>
+      <ul>
+        <li><b>verde</b> = alta pertinenza</li>
+        <li><b>giallo</b> = media pertinenza</li>
+        <li><b>grigio</b> = bassa pertinenza</li>
+      </ul>
+
+      <h2 id="g7">7. La scheda di un bando</h2>
+      <p>Cliccando su un bando si apre la sua scheda di dettaglio, con:</p>
+      <ul>
+        <li>ente erogatore, area tematica, scadenza, budget massimo e valore atteso;</li>
+        <li>descrizione, parole chiave e concetti rilevati;</li>
+        <li>il dettaglio del calcolo del punteggio;</li>
+        <li>le <b>Azioni rapide</b>: cambio di <b>Stato</b> (Nuovo, In analisi, Idoneo, Scartato) e <b>Nota del team</b>.</li>
+      </ul>
+      <p class="guida-nota"><b>Importante:</b> stato e note vengono salvati automaticamente e sincronizzati in tempo reale con il team. Non serve premere “salva”. Per correggere i dati del bando (ore stimate, probabilità, budget…) usa <b>✎ Modifica bando</b>; per uscire premi <b>Chiudi</b>.</p>
+
+      <h2 id="g8">8. Aggiungere un bando a mano</h2>
+      <ol>
+        <li>Premi <b>+ Nuovo bando</b> (oppure <b>📄 Carica PDF</b> nella barra in alto).</li>
+        <li>Compila almeno i campi obbligatori <b>Titolo *</b> e <b>Scadenza *</b>.</li>
+        <li>Se vuoi, completa gli altri campi: <b>Ente erogatore</b>, <b>Area tematica</b> (scegliendo tra le 8 aree JESAP o Altro), <b>Budget massimo (€)</b>, <b>Ore stimate per preparare la domanda</b>, <b>Probabilità di vincere</b> (Non ancora stimata · Bassa 10% · Media 30% · Alta 60%), <b>Parole chiave (separate da virgola)</b> e <b>Descrizione breve</b>.</li>
+        <li>Premi <b>Aggiungi bando</b>.</li>
+      </ol>
+      <h3>Consultare un PDF mentre compili</h3>
+      <p>Nel modulo, il pulsante <b>📄 Importa da PDF</b> apre il testo del bando nel pannello <b>Testo del PDF caricato</b> accanto ai campi (con navigazione tra le occorrenze tramite i controlli ‹ ›), così puoi consultarlo e compilare i campi manualmente in sicurezza. Per chiudere il pannello usa <b>Chiudi pannello PDF</b>. Il PDF serve solo alla consultazione: i campi vanno compilati a mano.</p>
+
+      <h2 id="g9">9. Importare bandi da CSV</h2>
+      <p>Il modo più semplice: apri il riquadro <b>Come preparare il file CSV</b> nell'Elenco Bandi, scarica il modello con <b>Scarica modello CSV</b>, aprilo con Excel, sostituisci la riga di esempio con i tuoi bandi (una riga per bando) e salvalo sempre come <b>CSV</b>. Poi caricalo con <b>Carica CSV</b>.</p>
+      <div class="guida-scroll"><table class="guida-tab">
+        <thead><tr><th>Colonna</th><th>Obbligatoria</th><th>Come scriverla</th><th>Esempio</th></tr></thead>
+        <tbody>
+          <tr><td><b>ID</b></td><td>no</td><td>Se è vuota o già usata, il tool assegna un codice libero</td><td>BND-01</td></tr>
+          <tr><td><b>Titolo</b></td><td>sì</td><td>Testo libero. Le righe senza titolo vengono saltate</td><td>Voucher digitalizzazione PMI</td></tr>
+          <tr><td><b>Ente_Erogatore</b></td><td>no</td><td>Testo libero</td><td>Regione Lazio</td></tr>
+          <tr><td><b>Area_Tematica</b></td><td>consigliata</td><td>Una di queste: Consulenza Aziendale, Innovazione Digitale &amp; AI, Formazione &amp; Competenze, Terzo Settore &amp; Sociale, Marketing &amp; Export, Sostenibilità &amp; Energia, Agricoltura, Sicurezza &amp; Edilizia. Altre aree valgono 0 punti</td><td>Consulenza Aziendale</td></tr>
+          <tr><td><b>Budget_Max_EUR</b></td><td>no</td><td>Solo il numero, in euro</td><td>50000</td></tr>
+          <tr><td><b>Scadenza</b></td><td>sì</td><td>AAAA-MM-GG (va bene anche GG/MM/AAAA). I bandi già scaduti o con la data scritta male non vengono importati</td><td>2027-06-30</td></tr>
+          <tr><td><b>Parole_Chiave</b></td><td>no</td><td>Separate da virgola</td><td>consulenza, analisi dati</td></tr>
+          <tr><td><b>Descrizione_Breve</b></td><td>no</td><td>Una o due frasi</td><td>Contributi per servizi di consulenza…</td></tr>
+          <tr><td><b>Stato</b></td><td>no</td><td>Nuovo, In analisi, Idoneo o Scartato. Se vuoto: Nuovo</td><td>Nuovo</td></tr>
+          <tr><td><b>Note</b></td><td>no</td><td>Testo libero</td><td></td></tr>
+          <tr><td><b>Ore_Stimate</b></td><td>no</td><td>Ore di lavoro previste per preparare la domanda (solo il numero)</td><td>40</td></tr>
+          <tr><td><b>Probabilita</b></td><td>no</td><td>Bassa, Media o Alta</td><td>Media</td></tr>
+        </tbody>
+      </table></div>
+      <p>La prima riga del file deve contenere i nomi delle colonne. Maiuscole, spazi e ordine delle colonne non contano (es. “Area tematica” va bene come “Area_Tematica”). Le colonne possono essere separate da virgola o da punto e virgola.</p>
+      <h3>Aggiungi o Sostituisci?</h3>
+      <p>Dopo aver scelto il file con <b>Carica CSV</b> compare una finestra con due modalità:</p>
+      <ul>
+        <li><b>Aggiungi:</b> tiene i bandi attuali (con stati e note) e aggiunge solo quelli nuovi, saltando i doppioni (stesso titolo e stessa scadenza).</li>
+        <li><b>Sostituisci:</b> cancella i bandi attuali e tiene solo quelli del file.</li>
+      </ul>
+      <p class="guida-nota"><b>Attenzione:</b> in caso di dubbio scegli <b>Aggiungi</b>, che non fa perdere stati e note già inseriti. Prima di <b>Sostituire</b> o usare <b>Svuota elenco</b>, esporta un CSV di backup.</p>
+
+      <h2 id="g10">10. Esportare e svuotare</h2>
+      <p><b>Esporta CSV</b> scarica tutti i bandi attuali, completi di stati e note: utile per condividere l'elenco o fare un backup. <b>Svuota elenco</b> elimina i bandi presenti.</p>
+
+      <h2 id="g11">11. Il valore atteso</h2>
+      <p>Nel riquadro <b>Valore atteso: come si calcola</b> dell'Elenco Bandi trovi lo strumento che risponde alla domanda <b>“ne vale la pena?”</b>:</p>
+      <p class="guida-formula">Valore atteso = Budget × Probabilità di vincere − Ore stimate × Costo di un'ora di lavoro</p>
+      <ul>
+        <li><b>Probabilità:</b> Bassa = 10%, Media = 30%, Alta = 60%.</li>
+        <li><b>Rendimento per ora:</b> è il valore atteso diviso le ore; dice quanto “rende” ogni ora spesa sul bando.</li>
+        <li><b>Costo orario:</b> si imposta nel campo “Costo (o valore) di un'ora di lavoro di un socio (€/ora)” e si conferma con <b>Salva e ricalcola</b>.</li>
+        <li><b>Ore e probabilità:</b> si inseriscono dal modulo di creazione o con la matita <b>✎</b> di ogni bando.</li>
+      </ul>
+      <p class="guida-nota"><b>Da ricordare:</b> si usa il budget massimo del bando, quindi è una stima ottimistica: serve a confrontare i bandi tra loro, non a prevedere l'incasso.</p>
+
+      <h2 id="g12">12. Personalizzare i criteri di punteggio</h2>
+      <p>Nel riquadro <b>Criteri di punteggio</b> dell'Elenco Bandi puoi modificare i concetti cercati nei bandi. Scrivi un concetto per riga, nel formato <b>Nome: variante, variante, ...</b>. Puoi scrivere solo l'inizio di una parola (es. <b>consulen</b> trova consulenza, consulente…); maiuscole e accenti non contano.</p>
+      <p>Con <b>Salva criteri e ricalcola</b> il punteggio di tutti i bandi viene aggiornato; con <b>Ripristina criteri iniziali</b> torni alla configurazione di partenza.</p>
+
+      <h2 id="g13">13. Consigli rapidi</h2>
+      <ul>
+        <li>Parti dalla Home: guarda i “Bandi più caldi e urgenti”, i bandi in scadenza entro 14 giorni e le “Attività recenti” del team.</li>
+        <li>Usa gli stati con coerenza: Nuovo → In analisi → Idoneo oppure Scartato, così il valore atteso dei bandi in lavorazione (In analisi + Idonei) resta affidabile.</li>
+        <li>Compila ore stimate e probabilità: senza queste, valore atteso e rendimento per ora non sono significativi.</li>
+        <li>Lascia una nota del team su ogni bando analizzato: motivo della scelta, referente, prossimi passi.</li>
+        <li>Esporta periodicamente un CSV di backup.</li>
+      </ul>
+    </div>
+  </dialog>
 
   <!-- Finestra di scelta quando si carica un CSV e ci sono già bandi nel tool -->
   <dialog class="modulo" id="finestraImport">
@@ -1115,7 +1278,7 @@
         if (risultato.errore) {
           alert(risultato.errore + "\n\nPer preparare il file nel modo giusto, guarda la sezione " +
                 "\"Come preparare il file CSV\" in fondo alla pagina e scarica il modello.");
-          apriGuida();
+          apriGuidaCSV();
           return;
         }
 
@@ -1439,12 +1602,6 @@
       if (!ok) return;                        // errore: la finestra resta aperta con i dati
 
       await ricaricaBandi();                  // ridisegna la tabella (il punteggio si ricalcola da solo)
-      registraAttivita({
-        idBando: inModifica ? idInModifica : dati.ID,
-        titolo: dati.Titolo,
-        descrizione: inModifica ? "Dettagli bando aggiornati" : "Nuovo bando inserito",
-        tipo: inModifica ? "secondario" : "primario"
-      });
       chiudiModulo();                         // chiude la finestra
     }
 
@@ -1525,9 +1682,6 @@
         const bando = trovaBando(id);
         if (bando) bando.Note = noteInSospeso[id];
       });
-      if (!attivitaInizializzate) {
-        inizializzaAttivitaDaBandi(data);
-      }
       mostraTabella();
     }
 
@@ -1549,10 +1703,7 @@
 
     function avviaTempoReale() {
       sb.channel("bandoradar")
-        .on("postgres_changes", { event: "*", schema: "public", table: "bandi" }, function (payload) {
-          gestisciEventoRealtimeBandi(payload);
-          programmaRicarica();
-        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "bandi" }, programmaRicarica)
         .on("postgres_changes", { event: "*", schema: "public", table: "impostazioni" }, function () { recuperaConcetti(); recuperaCostoOrario(); })
         .subscribe();
     }
@@ -1652,8 +1803,8 @@
       }], "modello_bandi_bandoradar.csv");
     }
 
-    // Apre la guida in fondo alla pagina e ci porta lì
-    function apriGuida() {
+    // Apre la guida CSV in fondo alla pagina e ci porta lì
+    function apriGuidaCSV() {
       cambiaSezione("bandi");
       const guida = document.getElementById("guidaCSV");
       guida.open = true;
@@ -1874,12 +2025,6 @@
       if (!bando) return;
       bando.Stato = nuovoStato;
       mostraTabella();                        // ridisegna subito per aggiornare il colore della riga
-      registraAttivita({
-        idBando: id,
-        titolo: bando.Titolo,
-        descrizione: "Stato aggiornato a " + nuovoStato,
-        tipo: "secondario"
-      });
       eseguiSuDatabase("cambiare lo stato", sb.from("bandi").update({ stato: nuovoStato }).eq("id", id));
     }
 
@@ -1898,15 +2043,7 @@
         const testo = noteInSospeso[id];
         const ok = await eseguiSuDatabase("salvare la nota",
                                           sb.from("bandi").update({ note: testo.trim() }).eq("id", id));
-        if (ok && noteInSospeso[id] === testo) {
-          delete noteInSospeso[id];   // salvata e non più cambiata
-          registraAttivita({
-            idBando: id,
-            titolo: bando.Titolo,
-            descrizione: testo.trim() ? "Nota salvata" : "Nota svuotata",
-            tipo: "secondario"
-          });
-        }
+        if (ok && noteInSospeso[id] === testo) delete noteInSospeso[id];   // salvata e non più cambiata
       }, 700);
     }
 
@@ -1916,16 +2053,8 @@
       if (!bando) return;
       if (!confirm("Eliminare il bando " + bando.ID + " - " + bando.Titolo + "?\n" +
                    "Verrà eliminato per tutto il team.")) return;
-      const titoloEliminato = bando.Titolo;
       bandi = bandi.filter(function (b) { return b.ID !== id; });
       mostraTabella();
-      registraAttivita({
-        idBando: null,
-        idTracking: id,
-        titolo: titoloEliminato || id,
-        descrizione: "Bando eliminato",
-        tipo: "neutro"
-      });
       await eseguiSuDatabase("eliminare il bando", sb.from("bandi").delete().eq("id", id));
     }
 
@@ -2571,135 +2700,6 @@
       aggiornaTesto("homeNumScadenza", inScadenza);
       aggiornaTesto("homeRadarCount", bandi.length);
       aggiornaBandiCaldiHome();
-      renderizzaAttivitaRecenti();
-    }
-
-    // ===== FEED "ATTIVITÀ RECENTI" IN HOME =====
-    const MAX_ATTIVITA_RECENTI = 5;
-    const FINESTRA_ECO_REALTIME_MS = 8000;
-    const ultimeAzioniLocaliBando = {};
-    let attivitaRecenti = [];
-    let attivitaInizializzate = false;
-
-    function formattaTempoRelativo(ts, fallback) {
-      if (!ts || isNaN(ts)) return fallback || "recente";
-      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-      if (diffSec < 45) return "ora";
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return diffMin + " min fa";
-      const diffOre = Math.floor(diffMin / 60);
-      if (diffOre < 24) return diffOre + " h fa";
-      const d = new Date(ts);
-      return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") +
-             " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-    }
-
-    function registraAttivita(voce) {
-      const ora = voce.timestamp || Date.now();
-      const idTracciato = voce.idTracking || voce.idBando || null;
-      if (voce.origine !== "realtime" && idTracciato) {
-        ultimeAzioniLocaliBando[idTracciato] = ora;
-      }
-
-      const chiave = (voce.tipo || "secondario") + "|" + (voce.idBando || "") + "|" + (voce.descrizione || "");
-      const duplicato = attivitaRecenti.some(function (a) {
-        return a.chiave === chiave && Math.abs(ora - a.timestamp) < 5000;
-      });
-      if (duplicato) return;
-
-      attivitaRecenti.unshift({
-        chiave: chiave,
-        idBando: voce.idBando || null,
-        titolo: voce.titolo || "Bando",
-        descrizione: voce.descrizione || "Aggiornamento",
-        tipo: voce.tipo || "secondario",
-        timestamp: ora,
-        testoData: voce.testoData || ""
-      });
-      if (attivitaRecenti.length > MAX_ATTIVITA_RECENTI) {
-        attivitaRecenti = attivitaRecenti.slice(0, MAX_ATTIVITA_RECENTI);
-      }
-      renderizzaAttivitaRecenti();
-    }
-
-    function inizializzaAttivitaDaBandi(righeRaw) {
-      attivitaInizializzate = true;
-      if (!Array.isArray(righeRaw) || righeRaw.length === 0) {
-        attivitaRecenti = [];
-        renderizzaAttivitaRecenti();
-        return;
-      }
-
-      const ordinate = righeRaw.slice().sort(function (a, b) {
-        const ta = Date.parse(a.updated_at || a.created_at || "") || 0;
-        const tb = Date.parse(b.updated_at || b.created_at || "") || 0;
-        if (tb !== ta) return tb - ta;
-        const na = parseInt(String(a.id || "").replace(/\D/g, ""), 10) || 0;
-        const nb = parseInt(String(b.id || "").replace(/\D/g, ""), 10) || 0;
-        return nb - na;
-      });
-
-      attivitaRecenti = ordinate.slice(0, MAX_ATTIVITA_RECENTI).map(function (r) {
-        const ts = Date.parse(r.updated_at || r.created_at || "");
-        const stato = r.stato || "Nuovo";
-        return {
-          chiave: "init|" + (r.id || ""),
-          idBando: r.id || null,
-          titolo: r.titolo || r.id || "Bando",
-          descrizione: "In elenco · " + stato,
-          tipo: stato === "Idoneo" ? "primario" : "secondario",
-          timestamp: isNaN(ts) ? null : ts,
-          testoData: r.id || "in elenco"
-        };
-      });
-      renderizzaAttivitaRecenti();
-    }
-
-    function gestisciEventoRealtimeBandi(payload) {
-      if (!payload) return;
-      const tipoEvento = payload.eventType;
-      const riga = (tipoEvento === "DELETE") ? (payload.old || {}) : (payload.new || {});
-      const id = riga.id || null;
-      if (id && ultimeAzioniLocaliBando[id] && (Date.now() - ultimeAzioniLocaliBando[id]) < FINESTRA_ECO_REALTIME_MS) {
-        return;
-      }
-      const esistente = id ? trovaBando(id) : null;
-      const titolo = riga.titolo || (esistente && esistente.Titolo) || id || "Bando";
-
-      if (tipoEvento === "INSERT") {
-        registraAttivita({ idBando: id, titolo: titolo, descrizione: "Nuovo bando (realtime)", tipo: "primario", origine: "realtime" });
-      } else if (tipoEvento === "UPDATE") {
-        registraAttivita({ idBando: id, titolo: titolo, descrizione: "Aggiornato via realtime", tipo: "secondario", origine: "realtime" });
-      } else if (tipoEvento === "DELETE") {
-        registraAttivita({ idBando: null, titolo: titolo, descrizione: "Rimosso via realtime", tipo: "neutro", origine: "realtime" });
-      }
-    }
-
-    function renderizzaAttivitaRecenti() {
-      const contenitore = document.getElementById("listaAttivitaRecenti");
-      if (!contenitore) return;
-
-      if (attivitaRecenti.length === 0) {
-        contenitore.innerHTML = '<div class="attivita-vuoto">Nessuna attività recente registrata.</div>';
-        return;
-      }
-
-      contenitore.innerHTML = attivitaRecenti.map(function (item) {
-        const cliccabile = Boolean(item.idBando && trovaBando(item.idBando));
-        const tag = cliccabile ? "button" : "div";
-        const attrs = cliccabile
-          ? ' type="button" class="attivita-item" data-id="' + proteggi(item.idBando) + '" onclick="apriDettaglioBando(this.dataset.id)"'
-          : ' class="attivita-item"';
-        const tempo = formattaTempoRelativo(item.timestamp, item.testoData);
-
-        return "<" + tag + attrs + ">" +
-               '<span class="attivita-dot ' + proteggi(item.tipo) + '" aria-hidden="true"></span>' +
-               '<div class="attivita-corpo">' +
-               '<div class="attivita-titolo">' + proteggi(item.titolo) + "</div>" +
-               '<div class="attivita-meta"><span>' + proteggi(item.descrizione) + "</span>" +
-               '<span class="attivita-tempo">' + proteggi(tempo) + "</span></div>" +
-               "</div></" + tag + ">";
-      }).join("");
     }
 
     // Seleziona automaticamente i bandi attivi più caldi e urgenti da mostrare in Home
@@ -2790,6 +2790,27 @@
                "</div></button>";
       }).join("");
     }
+
+    // ===== FINESTRA GUIDA =====
+    function apriGuida() {
+      const d = document.getElementById("finestraGuida");
+      if (!d || d.open) return;
+      d.showModal();
+      const corpo = d.querySelector(".guida-corpo");
+      if (corpo) corpo.scrollTop = 0;
+    }
+    function chiudiGuida() {
+      const d = document.getElementById("finestraGuida");
+      if (d && d.open) d.close();
+    }
+    function vaiASezioneGuida(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    (function () {
+      const d = document.getElementById("finestraGuida");
+      if (d) d.addEventListener("click", function (e) { if (e.target === d) chiudiGuida(); });
+    })();
 
     // ===== NAVIGAZIONE PRINCIPALE (HOME <-> ELENCO BANDI) =====
     let sezioneAttuale = "home";
