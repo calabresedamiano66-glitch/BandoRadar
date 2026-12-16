@@ -64,10 +64,6 @@ Cliccando su un contatore si apre direttamente l’elenco già filtrato o ordina
 
 Mostra le opportunità attive più rilevanti per pertinenza e scadenza ravvicinata. Clicca su un bando per aprire subito la sua scheda.
 
-### Attività recenti
-
-In fondo alla Home trovi il feed degli ultimi aggiornamenti effettuati dal team su bandi, cambi di stato e note, utile per restare allineati sul lavoro dei colleghi.
-
 ---
 
 ## 5. Il punteggio di pertinenza (0–100)
