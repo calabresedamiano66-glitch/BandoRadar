@@ -200,3 +200,31 @@ Con **Salva criteri e ricalcola** il punteggio di tutti i bandi viene aggiornato
 * **Compila ore stimate e probabilità:** senza queste, valore atteso e rendimento per ora non sono significativi.
 * **Lascia una nota del team su ogni bando analizzato:** motivo della scelta, referente, prossimi passi.
 * **Esporta periodicamente un CSV di backup.**
+
+---
+
+## 14. Architettura e Stack Tecnico
+
+L’applicazione è realizzata come **single-file web app** (`index.html`) per mantenere semplice la distribuzione e l’aggiornamento senza dipendere da un server applicativo o da un build step complesso[cite: 3, 4].
+
+* **Frontend (`index.html`):** raccoglie struttura HTML, fogli di stile CSS (con variabili centralizzate in `:root`) e logica JavaScript nativa[cite: 3, 4].
+* **Hosting (GitHub Pages):** ospita il file `index.html` sul branch `main` (cartella `/ (root)`) e lo distribuisce via web, senza conservare i dati dell’applicazione[cite: 4, 7].
+* **Backend / BaaS (Supabase):** gestisce il database PostgreSQL, la Data API, l’autenticazione tramite email e password e gli aggiornamenti in tempo reale tramite la libreria ufficiale Supabase (v`2.119.2`)[cite: 4, 7].
+* **Dataset di partenza:** `dataset_bandi_jesap.csv` (12 bandi)[cite: 4].
+
+Il calcolo dei punteggi, i filtri, gli ordinamenti e i controlli sui dati vengono eseguiti nel browser dell’utente, mentre Supabase funge da archivio centralizzato, controllo d’accesso e canale di sincronizzazione realtime tra le sessioni attive[cite: 4]. La scelta di Supabase rispetto ad alternative come Neon è legata alla disponibilità integrata di login, collegamento sicuro e realtime senza dover realizzare una componente server aggiuntiva[cite: 6].
+
+## 15. Database, Regole sui Dati e Sicurezza
+
+* **Tabelle e impostazioni condivise:** il database su Supabase è configurato tramite `setup_supabase.sql` (regione Europa, Data API attiva e RLS abilitata) con le tabelle principali `bandi` e `impostazioni` (per i criteri di punteggio condivisi)[cite: 6, 7].
+* **Controlli e sanificazione:** il tool verifica la presenza di titolo e scadenza, blocca l’inserimento di nuovi bandi già scaduti, evita duplicati sulla coppia titolo + scadenza, assegna il primo codice libero (`BND-13`, `BND-14`…) quando necessario e normalizza formati CSV (separatori `,` o `;`, date `GG/MM/AAAA` → `AAAA-MM-GG`, importi come `"€ 50.000"` → `50000`)[cite: 6].
+* **Sicurezza e permessi:** le policy **Row Level Security (RLS)** limitano lettura e scrittura ai soli utenti autenticati; le registrazioni libere (*Allow new users to sign up*) sono disattivate e gli account vengono creati dal pannello **Authentication → Users**[cite: 6, 7]. Nel codice pubblico compaiono solo *Project URL* e *Publishable key*, mentre *secret key* / `service_role` e password del database restano riservate; i testi inseriti dagli utenti vengono trattati come testo semplice per prevenire problemi legati a caratteri come `<` o `"`[cite: 7].
+
+## 16. Verifiche e Collaudo
+
+Prima del rilascio, l’applicazione è stata testata in browser (inclusa una configurazione con due finestre aperte per simulare più membri del team) e verificata sull’istanza live su GitHub Pages[cite: 7, 8]:
+* accesso con credenziali valide e non valide e protezione dei dati per utenti non autenticati[cite: 7];
+* importazione CSV con duplicati, bandi scaduti, date non valide, colonne disallineate o salvate da Excel[cite: 7];
+* propagazione realtime (< 1 secondo) di modifiche, stati, note ed eliminazioni tra sessioni aperte[cite: 7];
+* preservazione di cursore e testo durante la scrittura di una nota mentre un altro utente modifica un bando[cite: 7];
+* inserimento simultaneo di bandi senza generazione di ID duplicati[cite: 8];
