@@ -1085,17 +1085,8 @@
       <input type="text" id="campoEnte">
 
       <label>Area tematica</label>
-      <select id="campoArea">
-        <option>Innovazione Digitale & AI</option>
-        <option>Consulenza Aziendale</option>
-        <option>Formazione & Competenze</option>
-        <option>Terzo Settore & Sociale</option>
-        <option>Marketing & Export</option>
-        <option>Sostenibilità & Energia</option>
-        <option>Agricoltura</option>
-        <option>Sicurezza & Edilizia</option>
-        <option>Altro</option>
-      </select>
+      <input type="text" id="campoArea" list="elencoAreeSuggerite" placeholder="Scegli o scrivi un'area tematica...">
+      <datalist id="elencoAreeSuggerite"></datalist>
 
       <label>Budget massimo (€)</label>
       <input type="number" id="campoBudget" min="0">
@@ -1499,7 +1490,6 @@
     function apriModulo() {
       idInModifica = null;
       Object.keys(CAMPI_MODULO).forEach(function (id) { document.getElementById(id).value = ""; });
-      document.getElementById("campoArea").selectedIndex = 0;
       document.getElementById("titoloModulo").textContent = "Nuovo bando";
       document.getElementById("pulsanteModulo").textContent = "Aggiungi bando";
       document.getElementById("areaImportaPdf").style.display = "flex";
@@ -1512,16 +1502,6 @@
       const bando = trovaBando(id);
       if (!bando) return;
       idInModifica = id;
-
-      // Se l'area del bando non è tra quelle del menu (es. arrivata da un CSV), la aggiungiamo,
-      // altrimenti il menu mostrerebbe un'altra area e salvando la cambieremmo senza volerlo
-      const menuArea = document.getElementById("campoArea");
-      const giaPresente = Array.from(menuArea.options).some(function (o) { return o.value === bando.Area_Tematica; });
-      if (bando.Area_Tematica && !giaPresente) {
-        const opzione = document.createElement("option");
-        opzione.textContent = bando.Area_Tematica;
-        menuArea.appendChild(opzione);
-      }
 
       Object.keys(CAMPI_MODULO).forEach(function (id) {
         document.getElementById(id).value = bando[CAMPI_MODULO[id]] || "";
@@ -2100,7 +2080,8 @@
         if (stato === "Scaduto") {
           if (!(giorniAllaScadenza(b.Scadenza) < 0)) return false;   // "Scaduto" guarda la data, non lo stato
         } else if (stato !== "Tutti" && b.Stato !== stato) return false;
-        if (area !== "Tutte" && b.Area_Tematica !== area) return false;
+        const areaBando = String(b.Area_Tematica || "").trim();
+        if (area !== "Tutte" && areaBando !== area) return false;
         if (cerca !== "") {
           const testo = normalizza([b.ID, b.Titolo, b.Ente_Erogatore, b.Parole_Chiave,
                                     b.Descrizione_Breve, b.Note].join(" "));
@@ -2139,18 +2120,51 @@
       mostraTabella();
     }
 
-    // Riempie il menu "Area" con le stesse aree del modulo "Aggiungi bando"
+    // Riempie dinamicamente il menu "Area" (solo "Tutte" + aree uniche presenti nei bandi)
+    // e aggiorna i suggerimenti del modulo (8 aree JESAP + eventuali aree personalizzate)
     function preparaFiltroArea() {
       const menu = document.getElementById("filtroArea");
-      document.querySelectorAll("#campoArea option").forEach(function (o) {
-        const opzione = document.createElement("option");
-        opzione.textContent = o.textContent;
-        menu.appendChild(opzione);
+      const areeUniche = new Set();
+      bandi.forEach(function (b) {
+        const a = String(b.Area_Tematica || "").trim();
+        if (a && a !== "Altro") areeUniche.add(a);
       });
+
+      const areeOrdinate = Array.from(areeUniche).sort(function (a, b) {
+        return a.localeCompare(b, "it", { sensitivity: "base" });
+      });
+
+      if (menu) {
+        const selezionePrecedente = menu.value || "Tutte";
+        menu.innerHTML = "";
+        const opzioni = ["Tutte"].concat(areeOrdinate);
+        opzioni.forEach(function (testo) {
+          const opzione = document.createElement("option");
+          opzione.value = testo;
+          opzione.textContent = testo;
+          menu.appendChild(opzione);
+        });
+        menu.value = opzioni.includes(selezionePrecedente) ? selezionePrecedente : "Tutte";
+      }
+
+      const datalist = document.getElementById("elencoAreeSuggerite");
+      if (datalist) {
+        const suggerite = new Set(Object.keys(PUNTI_AREA));
+        areeOrdinate.forEach(function (a) { suggerite.add(a); });
+        datalist.innerHTML = "";
+        Array.from(suggerite).sort(function (a, b) {
+          return a.localeCompare(b, "it", { sensitivity: "base" });
+        }).forEach(function (testo) {
+          const opzione = document.createElement("option");
+          opzione.value = testo;
+          datalist.appendChild(opzione);
+        });
+      }
     }
 
     // Disegna la tabella con le colonne principali
     function mostraTabella() {
+      preparaFiltroArea();
       const colonne = ["ID", "Titolo", "Ente_Erogatore", "Area_Tematica", "Budget_Max_EUR", "Scadenza"];
 
       let html = "<table><tr><th>Punteggio</th>";
